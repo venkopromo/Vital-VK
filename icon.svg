@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#080d18"/>
+    </radialGradient>
+    <linearGradient id="platinum" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="shieldFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141e30"/>
+      <stop offset="100%" stop-color="#090e1a"/>
+    </linearGradient>
+    <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Dark background -->
+  <rect width="512" height="512" fill="url(#bgGlow)"/>
+
+  <!-- Outer Glowing Shield -->
+  <path d="M256 48 L428 112 L428 274 C428 364 352 426 256 468 C160 426 84 364 84 274 L84 112 Z"
+        fill="url(#shieldFill)" stroke="url(#platinum)" stroke-width="11" stroke-linejoin="round" filter="url(#neonGlow)"/>
+
+  <!-- Inner Thin Shield Border -->
+  <path d="M256 68 L409 125 L409 272 C409 351 341 408 256 446 C171 408 103 351 103 272 L103 125 Z"
+        fill="none" stroke="#cbd5e1" stroke-opacity="0.72" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- Heart + ECG Pulse Icon at Top -->
+  <g filter="url(#softGlow)" stroke="url(#platinum)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M256 200 C256 200 206 168 206 136 C206 118 220 106 235 106 C246 106 253 113 256 120 C259 113 266 106 277 106 C292 106 306 118 306 136 C306 168 256 200 256 200 Z" stroke-width="5.5"/>
+    <path d="M196 154 L232 154 L244 132 L256 174 L268 143 L277 154 L316 154" stroke-width="5.5" stroke="#ffffff"/>
+  </g>
+
+  <!-- Large Bold VK -->
+  <text x="256" y="318" text-anchor="middle" fill="url(#platinum)" filter="url(#softGlow)"
+        font-family="Arial, Helvetica, sans-serif"
+        font-weight="900" font-size="132" letter-spacing="4">VK</text>
+
+  <!-- App Name VITALVK -->
+  <text x="256" y="372" text-anchor="middle" fill="#e2e8f0"
+        font-family="Arial, Helvetica, sans-serif"
+        font-weight="800" font-size="31" letter-spacing="7">VITALVK</text>
+</svg>

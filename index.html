@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090e1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>VitalVK — AI Medical Assistant</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <!-- PDF Export libraries (with offline Print/PNG fallback) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #080d18;
+      --bg-elev: #0f172a;
+      --card: #131c31;
+      --card-2: #19243d;
+      --border: rgba(226, 232, 240, 0.14);
+      --border-strong: rgba(248, 250, 252, 0.32);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #e2e8f0;
+      --accent-glow: rgba(248, 250, 252, 0.25);
+      --accent-ink: #090e1a;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 23, 42, 0.28);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f172a;
+      --accent-glow: rgba(15, 23, 42, 0.14);
+      --accent-ink: #ffffff;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+    }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      box-shadow: 0 0 14px var(--accent-glow);
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: 0.4px; display: flex; align-items: center; gap: 6px; }
+    .ai-pill {
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+      background: var(--accent); color: var(--accent-ink); letter-spacing: 0.5px;
+    }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .lang-bar {
+      display: flex; background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 2px; gap: 2px;
+    }
+    .lang-btn {
+      border: 0; background: transparent; color: var(--muted);
+      font-weight: 700; font-size: 11px; padding: 5px 7px; border-radius: 7px; cursor: pointer;
+      transition: .15s;
+    }
+    .lang-btn.active { background: var(--accent); color: var(--accent-ink); }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      display: grid; place-items: center; cursor: pointer; font-size: 15px;
+      position: relative;
+    }
+    .icon-btn .dot {
+      position: absolute; top: 4px; right: 4px; width: 7px; height: 7px;
+      border-radius: 50%; background: var(--ok); display: none;
+    }
+    .icon-btn .dot.on { display: block; }
+
+    /* Container */
+    main {
+      max-width: 960px; margin: 0 auto;
+      padding: 14px 14px 96px;
+    }
+    .tab-panel { display: none; animation: fadeIn .18s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* Cards */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 15px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .card-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+
+    /* Grid helpers */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 600px) {
+      .grid-2-sm1 { grid-template-columns: 1fr; }
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 13px;
+      cursor: pointer; transition: .15s; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    [data-theme="light"] .btn-danger { color: #b91c1c; }
+    .btn-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    [data-theme="light"] .btn-ok { color: #15803d; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    label.field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--border-strong); }
+    textarea { resize: vertical; min-height: 74px; }
+
+    /* Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 7px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: .15s; user-select: none;
+    }
+    .chip.selected {
+      background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* Body Map */
+    .bodymap-wrap {
+      display: grid; grid-template-columns: 200px 1fr; gap: 14px; align-items: start;
+    }
+    @media (max-width: 640px) { .bodymap-wrap { grid-template-columns: 1fr; } }
+    .body-svg-box {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px; text-align: center;
+    }
+    .body-zone {
+      fill: rgba(148, 163, 184, 0.22); stroke: rgba(226, 232, 240, 0.55); stroke-width: 1.8;
+      cursor: pointer; transition: .15s;
+    }
+    [data-theme="light"] .body-zone { stroke: rgba(15, 23, 42, 0.45); }
+    .body-zone:hover { fill: rgba(226, 232, 240, 0.42); }
+    .body-zone.active { fill: rgba(239, 68, 68, 0.65); stroke: #ef4444; stroke-width: 2.4; }
+
+    /* Pain Slider */
+    .pain-row { display: flex; align-items: center; gap: 12px; }
+    .pain-badge {
+      min-width: 44px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center; font-weight: 900; font-size: 15px;
+      background: var(--warn); color: #090e1a;
+    }
+    input[type="range"] { padding: 0; accent-color: var(--accent); cursor: pointer; }
+
+    /* Doctor Card */
+    .doctor-card {
+      background: linear-gradient(145deg, rgba(248,250,252,0.08), rgba(148,163,184,0.03));
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px; padding: 16px;
+    }
+    .doctor-card-text { font-size: 16px; font-weight: 700; line-height: 1.5; margin: 8px 0 12px; }
+    .doctor-subtext { font-size: 12px; color: var(--muted); }
+
+    /* Phrases */
+    .phrase-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: var(--card-2);
+      border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .phrase-main { font-weight: 700; font-size: 13.5px; }
+    .phrase-native { font-size: 12px; color: var(--muted); }
+
+    /* AI Chat */
+    .chat-box {
+      display: flex; flex-direction: column; gap: 10px;
+      max-height: 390px; overflow-y: auto;
+      padding: 10px; background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 10px;
+    }
+    .msg {
+      max-width: 90%; padding: 10px 13px; border-radius: 14px;
+      font-size: 13.5px; white-space: pre-wrap; word-break: break-word;
+    }
+    .msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); font-weight: 600; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .ai-status-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-radius: 11px; background: var(--card-2); border: 1px solid var(--border);
+      font-size: 12px; margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .badge-danger { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .badge-info { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+    [data-theme="light"] .badge-ok { color: #15803d; }
+    [data-theme="light"] .badge-warn { color: #b45309; }
+    [data-theme="light"] .badge-danger { color: #b91c1c; }
+    [data-theme="light"] .badge-info { color: #0369a1; }
+
+    /* Vitals */
+    .vital-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: var(--card-2);
+      border: 1px solid var(--border); margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .norm-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .norm-table th, .norm-table td {
+      text-align: left; padding: 8px 7px; border-bottom: 1px solid var(--border);
+    }
+    .norm-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    /* Meds */
+    .med-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px; border-radius: 13px; background: var(--card-2);
+      border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .med-item.taken { border-color: rgba(34, 197, 94, 0.5); }
+
+    /* CPR Metronome */
+    .cpr-ring {
+      width: 96px; height: 96px; border-radius: 50%; margin: 10px auto;
+      border: 4px solid var(--border-strong); display: grid; place-items: center;
+      font-weight: 900; font-size: 18px; transition: transform .08s, box-shadow .08s, border-color .08s;
+    }
+    .cpr-ring.beat {
+      transform: scale(1.12); border-color: var(--danger);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.65); background: rgba(239, 68, 68, 0.16);
+    }
+
+    /* Accordion */
+    details.aid {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 13px; margin-bottom: 8px;
+    }
+    details.aid summary { font-weight: 800; cursor: pointer; font-size: 13.5px; }
+    details.aid ol { margin: 8px 0 2px; padding-left: 18px; font-size: 13px; color: var(--muted); }
+    details.aid li { margin-bottom: 4px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg-elev) 94%, transparent);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 700; cursor: pointer; padding: 4px 2px; border-radius: 10px;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--text); background: var(--card-2); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      border-radius: 18px; padding: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Fullscreen Doctor Overlay */
+    .fs-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      background: #ffffff; color: #090e1a;
+      display: none; flex-direction: column; justify-content: space-between;
+      padding: 24px;
+    }
+    .fs-overlay.open { display: flex; }
+    .fs-text { font-size: clamp(24px, 5vw, 38px); font-weight: 900; line-height: 1.35; }
+
+    /* Printable PDF Sheet */
+    #pdfSheet {
+      background: #ffffff; color: #0f172a;
+      padding: 24px; border-radius: 10px;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    #pdfSheet h2 { margin: 0 0 4px; font-size: 20px; color: #0f172a; }
+    #pdfSheet h3 { margin: 14px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3px; color: #334155; }
+    #pdfSheet .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 12.5px; }
+    #pdfSheet table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+    #pdfSheet th, #pdfSheet td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; }
+    #pdfSheet th { background: #f1f5f9; }
+
+    .disclaimer {
+      font-size: 11px; color: var(--muted); text-align: center;
+      padding: 8px 12px; border-radius: 10px; background: var(--card-2);
+      border: 1px solid var(--border); margin-top: 8px;
+    }
+    .toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: var(--accent-ink);
+      padding: 9px 16px; border-radius: 999px; font-weight: 800; font-size: 12.5px;
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity .2s;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .toast.show { opacity: 1; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #pdfSheet, #pdfSheet * { visibility: visible; }
+      #pdfSheet { position: fixed; inset: 0; margin: 0; padding: 18px; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="./icon-192.png" alt="VitalVK" class="brand-logo" />
+      <div style="min-width:0">
+        <div class="brand-title">VitalVK <span class="ai-pill">AI</span></div>
+        <div class="brand-sub" data-i18n="appSub">Медицински преводач, стойности и помощник</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="lang-bar" role="group" aria-label="Interface language">
+        <button class="lang-btn active" data-lang="bg">BG</button>
+        <button class="lang-btn" data-lang="cz">CZ</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+      <button class="icon-btn" id="themeBtn" title="Theme">☀️</button>
+      <button class="icon-btn" id="settingsBtn" title="AI & Settings">⚙️<span class="dot" id="aiDot"></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= TAB 1: TRANSLATOR ================= -->
+    <section class="tab-panel active" id="tab-translator">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🩺 <span data-i18n="trTitle">Интерактивна лекарска карта</span></h2>
+            <p class="card-sub" data-i18n="trSub">Избери зона, симптоми и сила на болката</p>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" id="flipBodyBtn">🔄 <span data-i18n="flipBody">Гръб / Отпред</span></button>
+          </div>
+        </div>
+
+        <div class="bodymap-wrap">
+          <div class="body-svg-box">
+            <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px" id="bodySideLabel">ОТПРЕД</div>
+            <svg viewBox="0 0 180 340" width="165" height="295" aria-label="Body Map">
+              <!-- Head -->
+              <circle class="body-zone" data-part="head" cx="90" cy="34" r="22"></circle>
+              <!-- Neck / Throat -->
+              <rect class="body-zone" data-part="throat" x="78" y="58" width="24" height="16" rx="6"></rect>
+              <!-- Chest / Upper Back -->
+              <rect class="body-zone" data-part="chest" x="55" y="77" width="70" height="58" rx="14"></rect>
+              <!-- Abdomen / Lower Back -->
+              <rect class="body-zone" data-part="abdomen" x="58" y="138" width="64" height="54" rx="12"></rect>
+              <!-- Left Arm -->
+              <rect class="body-zone" data-part="arm" x="28" y="80" width="22" height="106" rx="11"></rect>
+              <!-- Right Arm -->
+              <rect class="body-zone" data-part="arm" x="130" y="80" width="22" height="106" rx="11"></rect>
+              <!-- Left Leg -->
+              <rect class="body-zone" data-part="leg" x="58" y="196" width="28" height="128" rx="12"></rect>
+              <!-- Right Leg -->
+              <rect class="body-zone" data-part="leg" x="94" y="196" width="28" height="128" rx="12"></rect>
+            </svg>
+            <div style="margin-top:6px">
+              <button class="chip" id="skinPartChip" data-part="skin">🩹 <span data-i18n="partSkin">Кожа / Обрив</span></button>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" data-i18n="sympLabel">Симптоми (може няколко)</label>
+            <div class="chips" id="symptomChips"></div>
+
+            <div style="margin-top:14px">
+              <label class="field-label" data-i18n="painLabel">Сила на болката (1–10)</label>
+              <div class="pain-row">
+                <input type="range" id="painRange" min="1" max="10" value="5" />
+                <div class="pain-badge" id="painBadge">5</div>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:12px">
+              <div>
+                <label class="field-label" data-i18n="durLabel">От кога?</label>
+                <select id="durSelect"></select>
+              </div>
+              <div>
+                <label class="field-label" data-i18n="cardLangLabel">Език на картата</label>
+                <select id="cardLangSelect">
+                  <option value="cz">🇨🇿 Čeština (CZ)</option>
+                  <option value="de">🇩🇪 Deutsch (DE)</option>
+                  <option value="en">🇬🇧 English (EN)</option>
+                  <option value="bg">🇧🇬 Български (BG)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Generated Doctor Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🪪 <span data-i18n="docCardTitle">Карта за лекаря / аптеката</span></h3>
+          <span class="badge badge-info" id="cardLangBadge">CZ</span>
+        </div>
+        <div class="doctor-card">
+          <div class="doctor-card-text" id="doctorCardMain"></div>
+          <div class="doctor-subtext" id="doctorCardSub"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+            <button class="btn btn-primary btn-sm" id="speakCardBtn">🔊 <span data-i18n="speakBtn">Прочети на глас</span></button>
+            <button class="btn btn-sm" id="fullscreenCardBtn">📱 <span data-i18n="fullBtn">Цял екран</span></button>
+            <button class="btn btn-sm" id="copyCardBtn">📋 <span data-i18n="copyBtn">Копирай</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Free Medical Translator -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">✨ <span data-i18n="aiTrTitle">AI Свободен медицински преводач</span></h3>
+            <p class="card-sub" data-i18n="aiTrSub">Напиши каквото искаш да кажеш и ИИ ще го преведе точно за лекар/аптека</p>
+          </div>
+        </div>
+        <textarea id="aiTrInput" data-i18n-placeholder="aiTrPh" placeholder="Напр.: От вчера имам болка в кръста след вдигане на тежко и имам алергия към пеницилин..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="aiTrBtn">✨ <span data-i18n="aiTrBtn">Преведи с AI</span></button>
+          <button class="btn" id="aiTrSpeakBtn" style="display:none">🔊 <span data-i18n="speakBtn">Прочети на глас</span></button>
+        </div>
+        <div id="aiTrOut" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);white-space:pre-wrap;font-size:13.5px"></div>
+      </div>
+
+      <!-- Quick Pharmacy / Doctor Phrases -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">💊 <span data-i18n="phrasesTitle">Бързи фрази за аптека и лекар</span></h3>
+        </div>
+        <div id="phrasesList"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: AI ASSISTANT ================= -->
+    <section class="tab-panel" id="tab-ai">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🤖 VitalVK AI</h2>
+            <p class="card-sub" data-i18n="aiSub">Личен интелигентен помощник с Google Gemini</p>
+          </div>
+          <button class="btn btn-sm" id="openAiSettingsBtn">🔑 <span data-i18n="apiKeyBtn">API ключ</span></button>
+        </div>
+
+        <div class="ai-status-bar">
+          <span id="aiStatusText"></span>
+          <button class="btn btn-sm" id="clearChatBtn">🗑️ <span data-i18n="clearBtn">Изчисти</span></button>
+        </div>
+
+        <div class="chips" style="margin-bottom:10px" id="aiQuickChips"></div>
+
+        <div class="chat-box" id="chatBox"></div>
+
+        <div style="display:flex;gap:8px">
+          <input type="text" id="chatInput" data-i18n-placeholder="chatPh" placeholder="Попитай VitalVK AI (симптоми, норми, аптека, въпроси за лекар)..." />
+          <button class="btn btn-primary" id="sendChatBtn">➤</button>
+        </div>
+        <div class="disclaimer" data-i18n="disclaimer">
+          VitalVK AI предоставя само информационна помощ и не поставя диагнози. При спешни състояния звънни на 112.
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: VITALS & NORMS ================= -->
+    <section class="tab-panel" id="tab-vitals">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">❤️ <span data-i18n="vitTitle">Жизнени показатели</span></h2>
+            <p class="card-sub" data-i18n="vitSub">Въведи стойности за мигновена оценка и запис в дневника</p>
+          </div>
+          <button class="btn btn-sm btn-primary" id="aiAnalyzeVitalsBtn">✨ <span data-i18n="aiAnalyzeBtn">AI Анализ</span></button>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label" data-i18n="bpSys">Горна (mmHg)</label>
+            <input type="number" id="inSys" placeholder="120" min="50" max="260" />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="bpDia">Долна (mmHg)</label>
+            <input type="number" id="inDia" placeholder="80" min="30" max="160" />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="pulseLbl">Пулс (уд/мин)</label>
+            <input type="number" id="inPulse" placeholder="72" min="30" max="220" />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="tempLbl">Темп. (°C)</label>
+            <input type="number" step="0.1" id="inTemp" placeholder="36.6" min="34" max="43" />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="glucLbl">Захар (mmol/L)</label>
+            <input type="number" step="0.1" id="inGluc" placeholder="5.2" min="1" max="35" />
+          </div>
+          <div>
+            <label class="field-label">SpO₂ (%)</label>
+            <input type="number" id="inSpo2" placeholder="98" min="60" max="100" />
+          </div>
+        </div>
+
+        <div id="liveEvalBox" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px"></div>
+
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-primary btn-block" id="saveVitalBtn">💾 <span data-i18n="saveVitalBtn">Запази измерването</span></button>
+        </div>
+      </div>
+
+      <!-- SVG Chart -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📈 <span data-i18n="chartTitle">Графика (Кръвно и Пулс)</span></h3>
+          <span class="card-sub" id="chartCount"></span>
+        </div>
+        <div id="vitalsChartWrap" style="width:100%;overflow-x:auto"></div>
+      </div>
+
+      <!-- History -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🗂️ <span data-i18n="histTitle">Дневник на измерванията</span></h3>
+          <button class="btn btn-sm btn-danger" id="clearVitalsBtn">🗑️ <span data-i18n="clearBtn">Изчисти</span></button>
+        </div>
+        <div id="vitalsHistory"></div>
+      </div>
+
+      <!-- Reference Norms -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📚 <span data-i18n="normsTitle">Справочник с референтни норми</span></h3>
+        </div>
+        <input type="text" id="normSearch" data-i18n-placeholder="normSearchPh" placeholder="Търси показател (напр. хемоглобин, CRP, захар, TSH)..." style="margin-bottom:10px" />
+        <div style="overflow-x:auto">
+          <table class="norm-table">
+            <thead>
+              <tr>
+                <th data-i18n="thParam">Показател</th>
+                <th data-i18n="thNorm">Норма</th>
+                <th data-i18n="thNote">Бележка</th>
+              </tr>
+            </thead>
+            <tbody id="normsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: MEDS CABINET ================= -->
+    <section class="tab-panel" id="tab-meds">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">💊 <span data-i18n="medsTitle">Домашна аптечка и прием</span></h2>
+            <p class="card-sub" data-i18n="medsSub">Следи ежедневните хапчета и сроковете на годност</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label" data-i18n="medName">Лекарство / Витамин</label>
+            <input type="text" id="medName" placeholder="Напр. Магнезий 400mg" />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="medDose">Доза / Час</label>
+            <input type="text" id="medDose" placeholder="1 табл. сутрин" />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="medExp">Срок на годност</label>
+            <input type="date" id="medExp" />
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="btn btn-primary btn-block" id="addMedBtn">➕ <span data-i18n="addBtn">Добави</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">✅ <span data-i18n="medListTitle">Моите лекарства днес</span></h3>
+          <span class="badge badge-info" id="medDateBadge"></span>
+        </div>
+        <div id="medsList"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: FIRST AID & TOOLS ================= -->
+    <section class="tab-panel" id="tab-aid">
+      <!-- Emergency Calls -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🚨 <span data-i18n="sosTitle">Спешни телефони</span></h2>
+        </div>
+        <div class="grid-2">
+          <a href="tel:112" class="btn btn-danger">📞 112 — <span data-i18n="sosEU">Европа / БГ</span></a>
+          <a href="tel:155" class="btn btn-danger">🚑 155 — <span data-i18n="sosCZ">Бърза помощ (CZ)</span></a>
+          <a href="tel:150" class="btn">🚒 150 — <span data-i18n="sosFire">Пожарна (CZ)</span></a>
+          <a href="tel:158" class="btn">🚓 158 — <span data-i18n="sosPol">Полиция (CZ)</span></a>
+        </div>
+      </div>
+
+      <!-- CPR Metronome & FAST -->
+      <div class="grid-2 grid-2-sm1">
+        <div class="card" style="text-align:center">
+          <h3 class="card-title" style="justify-content:center">🫀 <span data-i18n="cprTitle">CPR Метроном (110 BPM)</span></h3>
+          <p class="card-sub" data-i18n="cprSub">Ритъм за сърдечен масаж (100–120/мин)</p>
+          <div class="cpr-ring" id="cprRing">110</div>
+          <button class="btn btn-danger btn-block" id="cprToggleBtn">▶️ <span data-i18n="cprStart">Старт метроном</span></button>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">🧠 <span data-i18n="fastTitle">F.A.S.T. Тест за инсулт</span></h3>
+          <div style="margin-top:8px;font-size:13px;display:grid;gap:6px" id="fastList"></div>
+        </div>
+      </div>
+
+      <!-- First Aid Guides -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🩹 <span data-i18n="aidGuidesTitle">Протоколи за първа помощ</span></h3>
+        </div>
+        <div id="aidGuides"></div>
+      </div>
+
+      <!-- 4 Medical Calculators -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🧮 <span data-i18n="calcTitle">Полезни здравни калкулатори</span></h3>
+        </div>
+        <div class="grid-2 grid-2-sm1">
+          <!-- BMI & Water -->
+          <div style="background:var(--card-2);padding:12px;border-radius:12px;border:1px solid var(--border)">
+            <div style="font-weight:800;font-size:13.5px;margin-bottom:8px">⚖️ <span data-i18n="calcBmiTitle">ИТМ (BMI) + Дневна вода</span></div>
+            <div class="grid-2">
+              <div>
+                <label class="field-label" data-i18n="heightLbl">Ръст (cm)</label>
+                <input type="number" id="cHeight" placeholder="170" />
+              </div>
+              <div>
+                <label class="field-label" data-i18n="weightLbl">Тегло (kg)</label>
+                <input type="number" id="cWeight" placeholder="78" />
+              </div>
+            </div>
+            <button class="btn btn-sm btn-primary btn-block" style="margin-top:8px" id="calcBmiBtn" data-i18n="calcBtn">Изчисли</button>
+            <div id="bmiOut" style="margin-top:8px;font-size:12.5px;color:var(--muted)"></div>
+          </div>
+
+          <!-- Heart Rate & Temp Converter -->
+          <div style="background:var(--card-2);padding:12px;border-radius:12px;border:1px solid var(--border)">
+            <div style="font-weight:800;font-size:13.5px;margin-bottom:8px">❤️ <span data-i18n="calcHrTitle">Пулсови зони & °C ↔ °F</span></div>
+            <div class="grid-2">
+              <div>
+                <label class="field-label" data-i18n="ageLbl">Възраст (г.)</label>
+                <input type="number" id="cAge" placeholder="40" />
+              </div>
+              <div>
+                <label class="field-label">°C → °F</label>
+                <input type="number" step="0.1" id="cTemp" placeholder="37.5" />
+              </div>
+            </div>
+            <button class="btn btn-sm btn-primary btn-block" style="margin-top:8px" id="calcHrBtn" data-i18n="calcBtn">Изчисли</button>
+            <div id="hrOut" style="margin-top:8px;font-size:12.5px;color:var(--muted)"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 6: ICE PASSPORT & PDF ================= -->
+    <section class="tab-panel" id="tab-ice">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🪪 <span data-i18n="iceTitle">Спешен медицински паспорт (ICE)</span></h2>
+            <p class="card-sub" data-i18n="iceSub">Запазва се автоматично локално на устройството</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="openPdfModalBtn">📄 <span data-i18n="pdfBtn">PDF Отчет</span></button>
+        </div>
+
+        <div class="grid-2 grid-2-sm1">
+          <div>
+            <label class="field-label" data-i18n="iceName">Име и фамилия</label>
+            <input type="text" id="iceName" />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="iceDob">Дата на раждане</label>
+            <input type="date" id="iceDob" />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="iceBlood">Кръвна група</label>
+            <select id="iceBlood">
+              <option value="">—</option>
+              <option>A (Rh+)</option><option>A (Rh-)</option>
+              <option>B (Rh+)</option><option>B (Rh-)</option>
+              <option>AB (Rh+)</option><option>AB (Rh-)</option>
+              <option>0 (Rh+)</option><option>0 (Rh-)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" data-i18n="iceIns">Здравна карта / ЕЗОК №</label>
+            <input type="text" id="iceIns" placeholder="EHIC / VZP / OZP..." />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="iceAllergy">Алергии (лекарства, храни)</label>
+            <input type="text" id="iceAllergy" placeholder="Напр. Пеницилин / Няма" />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="iceChronic">Хронични заболявания</label>
+            <input type="text" id="iceChronic" placeholder="Напр. Хипертония / Няма" />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="iceContact">Контакт при спешност (ICE)</label>
+            <input type="text" id="iceContact" placeholder="Име + телефон" />
+          </div>
+          <div>
+            <label class="field-label" data-i18n="iceMeds">Постоянни медикаменти</label>
+            <input type="text" id="iceMeds" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Backup & Install -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">💾 <span data-i18n="backupTitle">Архив и GitHub PWA</span></h3>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="btn btn-sm" id="exportJsonBtn">⬇️ <span data-i18n="expJson">Изтегли JSON архив</span></button>
+          <label class="btn btn-sm" style="cursor:pointer">
+            ⬆️ <span data-i18n="impJson">Възстанови JSON</span>
+            <input type="file" id="importJsonInput" accept=".json" style="display:none" />
+          </label>
+          <button class="btn btn-sm btn-primary" id="installPwaBtn" style="display:none">📲 <span data-i18n="installApp">Инсталирай приложението</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="translator"><span class="ico">🩺</span><span data-i18n="navTr">Преводач</span></button>
+    <button class="nav-btn" data-tab="ai"><span class="ico">🤖</span><span>AI</span></button>
+    <button class="nav-btn" data-tab="vitals"><span class="ico">❤️</span><span data-i18n="navVit">Стойности</span></button>
+    <button class="nav-btn" data-tab="meds"><span class="ico">💊</span><span data-i18n="navMeds">Аптечка</span></button>
+    <button class="nav-btn" data-tab="aid"><span class="ico">🚑</span><span data-i18n="navAid">Помощ</span></button>
+    <button class="nav-btn" data-tab="ice"><span class="ico">🪪</span><span data-i18n="navIce">Паспорт</span></button>
+  </nav>
+
+  <!-- SETTINGS & GEMINI AI MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title">⚙️ <span data-i18n="setTitle">Настройки на VitalVK AI (GitHub Pages)</span></h3>
+        <button class="btn btn-sm" id="closeSettingsBtn">✕</button>
+      </div>
+      <p class="card-sub" style="margin-bottom:12px" data-i18n="setDesc">
+        За да работи ИИ в GitHub Pages, постави своя безплатен Google Gemini API ключ. Пази се единствено в браузъра ти (localStorage).
+      </p>
+      <div style="margin-bottom:10px">
+        <label class="field-label">Google Gemini API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+      </div>
+      <div style="margin-bottom:12px">
+        <label class="field-label" data-i18n="modelLbl">Gemini Модел</label>
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Бърз / Препоръчан)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (По-задълбочен)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash (Алтернативен)</option>
+        </select>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <button class="btn btn-primary" id="saveApiBtn">💾 <span data-i18n="saveTestBtn">Запази и тествай</span></button>
+        <button class="btn btn-danger" id="removeApiBtn">🗑️ <span data-i18n="removeKeyBtn">Изтрий ключ</span></button>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="btn">🔗 Google AI Studio</a>
+      </div>
+      <div id="apiTestResult" style="font-size:12.5px"></div>
+    </div>
+  </div>
+
+  <!-- PDF PREVIEW & EXPORT MODAL -->
+  <div class="modal-backdrop" id="pdfModal">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title">📄 <span data-i18n="pdfModalTitle">Преглед на медицински отчет</span></h3>
+        <button class="btn btn-sm" id="closePdfBtn">✕</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <button class="btn btn-primary" id="downloadPdfBtn">⬇️ <span data-i18n="dlPdf">Изтегли PDF</span></button>
+        <button class="btn" id="downloadPngBtn">🖼️ <span data-i18n="dlPng">Запази PNG</span></button>
+        <button class="btn" id="printPdfBtn">🖨️ <span data-i18n="printBtn">Печат</span></button>
+      </div>
+      <div id="pdfSheet"></div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN DOCTOR OVERLAY -->
+  <div class="fs-overlay" id="fsOverlay">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong style="font-size:18px;letter-spacing:1px">VITALVK — MEDICAL CARD</strong>
+      <button class="btn" style="background:#0f172a;color:#fff" id="closeFsBtn">✕</button>
+    </div>
+    <div class="fs-text" id="fsText"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" style="background:#0f172a;color:#fff" id="fsSpeakBtn">🔊 Speak</button>
+      <div id="fsIceInfo" style="font-size:15px;font-weight:700;color:#334155"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ==================== 4-LANGUAGE DICTIONARY ====================
+    const I18N = {
+      bg: {
+        appSub: 'Медицински преводач, стойности и помощник',
+        navTr: 'Преводач', navVit: 'Стойности', navMeds: 'Аптечка', navAid: 'Помощ', navIce: 'Паспорт',
+        trTitle: 'Интерактивна лекарска карта', trSub: 'Избери зона, симптоми и сила на болката',
+        flipBody: 'Гръб / Отпред', front: 'ОТПРЕД', back: 'ОТЗАД', partSkin: 'Кожа / Обрив',
+        sympLabel: 'Симптоми (може няколко)', painLabel: 'Сила на болката (1–10)',
+        durLabel: 'От кога?', cardLangLabel: 'Език на картата',
+        docCardTitle: 'Карта за лекаря / аптеката', speakBtn: 'Прочети на глас', fullBtn: 'Цял екран', copyBtn: 'Копирай',
+        aiTrTitle: 'AI Свободен медицински преводач', aiTrSub: 'Напиши каквото искаш да кажеш и ИИ ще го преведе точно за лекар/аптека',
+        aiTrPh: 'Напр.: От вчера ме боли кръстът след вдигане на тежко и имам алергия към пеницилин...',
+        aiTrBtn: 'Преведи с AI', phrasesTitle: 'Бързи фрази за аптека и лекар',
+        aiSub: 'Личен интелигентен помощник с Google Gemini', apiKeyBtn: 'API ключ', clearBtn: 'Изчисти',
+        chatPh: 'Попитай VitalVK AI (симптоми, норми, аптека, въпроси за лекар)...',
+        disclaimer: 'VitalVK AI предоставя само информационна помощ и не поставя диагнози. При спешни състояния звънни на 112.',
+        vitTitle: 'Жизнени показатели', vitSub: 'Въведи стойности за мигновена оценка и запис в дневника',
+        aiAnalyzeBtn: 'AI Анализ', bpSys: 'Горна (mmHg)', bpDia: 'Долна (mmHg)', pulseLbl: 'Пулс (уд/мин)',
+        tempLbl: 'Темп. (°C)', glucLbl: 'Захар (mmol/L)', saveVitalBtn: 'Запази измерването',
+        chartTitle: 'Графика (Кръвно и Пулс)', histTitle: 'Дневник на измерванията',
+        normsTitle: 'Справочник с референтни норми', normSearchPh: 'Търси показател (хемоглобин, CRP, захар, TSH)...',
+        thParam: 'Показател', thNorm: 'Норма', thNote: 'Бележка',
+        medsTitle: 'Домашна аптечка и прием', medsSub: 'Следи ежедневните хапчета и сроковете на годност',
+        medName: 'Лекарство / Витамин', medDose: 'Доза / Час', medExp: 'Срок на годност', addBtn: 'Добави',
+        medListTitle: 'Моите лекарства днес', taken: 'Изпих го', takeNow: 'Отбележи прием',
+        sosTitle: 'Спешни телефони', sosEU: 'Европа / БГ', sosCZ: 'Бърза помощ (CZ)', sosFire: 'Пожарна (CZ)', sosPol: 'Полиция (CZ)',
+        cprTitle: 'CPR Метроном (110 BPM)', cprSub: 'Ритъм за сърдечен масаж (100–120/мин)', cprStart: 'Старт метроном', cprStop: 'Стоп',
+        fastTitle: 'F.A.S.T. Тест за инсулт', aidGuidesTitle: 'Протоколи за първа помощ',
+        calcTitle: 'Полезни здравни калкулатори', calcBmiTitle: 'ИТМ (BMI) + Дневна вода',
+        heightLbl: 'Ръст (cm)', weightLbl: 'Тегло (kg)', calcBtn: 'Изчисли',
+        calcHrTitle: 'Пулсови зони & °C ↔ °F', ageLbl: 'Възраст (г.)',
+        iceTitle: 'Спешен медицински паспорт (ICE)', iceSub: 'Запазва се автоматично локално на устройството',
+        pdfBtn: 'PDF Отчет', iceName: 'Име и фамилия', iceDob: 'Дата на раждане', iceBlood: 'Кръвна група',
+        iceIns: 'Здравна карта / ЕЗОК №', iceAllergy: 'Алергии (лекарства, храни)', iceChronic: 'Хронични заболявания',
+        iceContact: 'Контакт при спешност (ICE)', iceMeds: 'Постоянни медикаменти',
+        backupTitle: 'Архив и GitHub PWA', expJson: 'Изтегли JSON архив', impJson: 'Възстанови JSON', installApp: 'Инсталирай приложението',
+        setTitle: 'Настройки на VitalVK AI (GitHub Pages)',
+        setDesc: 'За да работи ИИ в GitHub Pages, постави своя безплатен Google Gemini API ключ. Пази се единствено в браузъра ти (localStorage).',
+        modelLbl: 'Gemini Модел', saveTestBtn: 'Запази и тествай', removeKeyBtn: 'Изтрий ключ',
+        pdfModalTitle: 'Преглед на медицински отчет', dlPdf: 'Изтегли PDF', dlPng: 'Запази PNG', printBtn: 'Печат',
+        aiConnected: '🟢 Gemini AI е активен', aiOffline: '🟡 Няма въведен API ключ (Офлайн режим)',
+        copied: 'Копирано!', saved: 'Запазено!', noData: 'Все още няма записи.',
+        expExpired: 'ИЗТЕКЪЛ', expSoon: 'Изтича скоро', expOk: 'Годно',
+        normOk: 'В норма', normWarn: 'Гранично', normHigh: 'Високо', normLow: 'Ниско',
+        quickAi: ['Анализирай моите стойности', 'Какво да кажа в чешка аптека?', 'Подготви въпроси за лекар', 'Как да разчета CRP и левкоцити?']
+      },
+      cz: {
+        appSub: 'Lékařský překladač, hodnoty a asistent',
+        navTr: 'Překladač', navVit: 'Hodnoty', navMeds: 'Lékárnička', navAid: 'Pomoc', navIce: 'ICE Pas',
+        trTitle: 'Interaktivní lékařská karta', trSub: 'Vyberte oblast, příznaky a intenzitu bolesti',
+        flipBody: 'Záda / Přední', front: 'PŘEDNÍ STRANA', back: 'ZADNÍ STRANA', partSkin: 'Kůže / Vyrážka',
+        sympLabel: 'Příznaky (možno více)', painLabel: 'Intenzita bolesti (1–10)',
+        durLabel: 'Jak dlouho?', cardLangLabel: 'Jazyk karty',
+        docCardTitle: 'Karta pro lékaře / lékárnu', speakBtn: 'Přečíst nahlas', fullBtn: 'Celá obrazovka', copyBtn: 'Kopírovat',
+        aiTrTitle: 'AI Volný lékařský překladač', aiTrSub: 'Napište cokoli a AI to přesně přeloží pro lékaře/lékárnu',
+        aiTrPh: 'Např.: Od včera mě bolí záda po zvedání těžkého břemene a mám alergii na penicilin...',
+        aiTrBtn: 'Přeložit pomocí AI', phrasesTitle: 'Rychlé fráze pro lékárnu a lékaře',
+        aiSub: 'Osobní chytrý asistent s Google Gemini', apiKeyBtn: 'API klíč', clearBtn: 'Vymazat',
+        chatPh: 'Zeptejte se VitalVK AI (příznaky, normy, lékárna, otázky pro lékaře)...',
+        disclaimer: 'VitalVK AI slouží pouze pro informaci a nestanovuje diagnózy. V nouzi volejte 112 nebo 155.',
+        vitTitle: 'Životní funkce', vitSub: 'Zadejte hodnoty pro okamžité vyhodnocení a uložení',
+        aiAnalyzeBtn: 'AI Analýza', bpSys: 'Horní (mmHg)', bpDia: 'Dolní (mmHg)', pulseLbl: 'Puls (tep/min)',
+        tempLbl: 'Teplota (°C)', glucLbl: 'Cukr (mmol/L)', saveVitalBtn: 'Uložit měření',
+        chartTitle: 'Graf (Tlak a Puls)', histTitle: 'Deník měření',
+        normsTitle: 'Referenční hodnoty', normSearchPh: 'Hledat parametr (hemoglobin, CRP, glukóza, TSH)...',
+        thParam: 'Parametr', thNorm: 'Norma', thNote: 'Poznámka',
+        medsTitle: 'Domácí lékárnička', medsSub: 'Sledujte denní léky a datum expirace',
+        medName: 'Lék / Vitamín', medDose: 'Dávka / Čas', medExp: 'Expirace', addBtn: 'Přidat',
+        medListTitle: 'Moje léky dnes', taken: 'Užito', takeNow: 'Označit jako užité',
+        sosTitle: 'Tísňová volání', sosEU: 'Evropa', sosCZ: 'Záchranná služba (CZ)', sosFire: 'Hasiči (CZ)', sosPol: 'Policie (CZ)',
+        cprTitle: 'CPR Metronom (110 BPM)', cprSub: 'Rytmus pro masáž srdce (100–120/min)', cprStart: 'Spustit metronom', cprStop: 'Stop',
+        fastTitle: 'F.A.S.T. Test mrtvice', aidGuidesTitle: 'Postupy první pomoci',
+        calcTitle: 'Zdravotní kalkulačky', calcBmiTitle: 'BMI + Denní příjem vody',
+        heightLbl: 'Výška (cm)', weightLbl: 'Váha (kg)', calcBtn: 'Vypočítat',
+        calcHrTitle: 'Tepové zóny & °C ↔ °F', ageLbl: 'Věk (roky)',
+        iceTitle: 'Nouzový lékařský pas (ICE)', iceSub: 'Ukládá se automaticky v zařízení',
+        pdfBtn: 'PDF Zpráva', iceName: 'Jméno a příjmení', iceDob: 'Datum narození', iceBlood: 'Krevní skupina',
+        iceIns: 'Průkaz pojištěnce (EHIC/VZP)', iceAllergy: 'Alergie', iceChronic: 'Chronická onemocnění',
+        iceContact: 'Nouzový kontakt (ICE)', iceMeds: 'Trvalé léky',
+        backupTitle: 'Záloha a GitHub PWA', expJson: 'Stáhnout JSON zálohu', impJson: 'Obnovit JSON', installApp: 'Nainstalovat aplikaci',
+        setTitle: 'Nastavení VitalVK AI (GitHub Pages)',
+        setDesc: 'Pro fungování AI vložte svůj bezplatný Google Gemini API klíč. Ukládá se pouze v prohlížeči.',
+        modelLbl: 'Model Gemini', saveTestBtn: 'Uložit a otestovat', removeKeyBtn: 'Smazat klíč',
+        pdfModalTitle: 'Náhled lékařské zprávy', dlPdf: 'Stáhnout PDF', dlPng: 'Uložit PNG', printBtn: 'Tisk',
+        aiConnected: '🟢 Gemini AI je aktivní', aiOffline: '🟡 Chybí API klíč (Offline režim)',
+        copied: 'Zkopírováno!', saved: 'Uloženo!', noData: 'Zatím žádné záznamy.',
+        expExpired: 'PROŠLÉ', expSoon: 'Brzy vyprší', expOk: 'V pořádku',
+        normOk: 'V normě', normWarn: 'Hraniční', normHigh: 'Vysoké', normLow: 'Nízké',
+        quickAi: ['Analyzuj moje hodnoty', 'Co říct v české lékárně?', 'Připrav otázky pro lékaře', 'Co znamená CRP a leukocyty?']
+      },
+      en: {
+        appSub: 'Medical translator, vitals & AI helper',
+        navTr: 'Translate', navVit: 'Vitals', navMeds: 'Meds', navAid: 'First Aid', navIce: 'Passport',
+        trTitle: 'Interactive Doctor Card', trSub: 'Select body area, symptoms and pain level',
+        flipBody: 'Back / Front', front: 'FRONT', back: 'BACK', partSkin: 'Skin / Rash',
+        sympLabel: 'Symptoms (multi-select)', painLabel: 'Pain level (1–10)',
+        durLabel: 'Since when?', cardLangLabel: 'Card language',
+        docCardTitle: 'Card for Doctor / Pharmacy', speakBtn: 'Read aloud', fullBtn: 'Fullscreen', copyBtn: 'Copy',
+        aiTrTitle: 'AI Free Medical Translator', aiTrSub: 'Type anything and AI translates accurately for doctor/pharmacy',
+        aiTrPh: 'E.g.: My lower back has hurt since yesterday after lifting heavy boxes and I am allergic to penicillin...',
+        aiTrBtn: 'Translate with AI', phrasesTitle: 'Quick Pharmacy & Clinic Phrases',
+        aiSub: 'Personal smart assistant powered by Google Gemini', apiKeyBtn: 'API Key', clearBtn: 'Clear',
+        chatPh: 'Ask VitalVK AI (symptoms, norms, pharmacy phrasing, doctor questions)...',
+        disclaimer: 'VitalVK AI provides informational support only and does not diagnose. Call 112 in an emergency.',
+        vitTitle: 'Vital Signs', vitSub: 'Enter readings for instant assessment & history log',
+        aiAnalyzeBtn: 'AI Analysis', bpSys: 'Systolic (mmHg)', bpDia: 'Diastolic (mmHg)', pulseLbl: 'Pulse (bpm)',
+        tempLbl: 'Temp (°C)', glucLbl: 'Glucose (mmol/L)', saveVitalBtn: 'Save measurement',
+        chartTitle: 'Trend Chart (BP & Pulse)', histTitle: 'Measurement Log',
+        normsTitle: 'Reference Norms Guide', normSearchPh: 'Search parameter (hemoglobin, CRP, glucose, TSH)...',
+        thParam: 'Parameter', thNorm: 'Normal Range', thNote: 'Note',
+        medsTitle: 'Medicine Cabinet & Daily Intake', medsSub: 'Track daily pills and expiration dates',
+        medName: 'Medicine / Vitamin', medDose: 'Dose / Time', medExp: 'Expiration date', addBtn: 'Add',
+        medListTitle: 'My Medicines Today', taken: 'Taken', takeNow: 'Mark taken',
+        sosTitle: 'Emergency Numbers', sosEU: 'Europe / Emergency', sosCZ: 'Ambulance (CZ)', sosFire: 'Fire (CZ)', sosPol: 'Police (CZ)',
+        cprTitle: 'CPR Metronome (110 BPM)', cprSub: 'Chest compression rhythm (100–120/min)', cprStart: 'Start Metronome', cprStop: 'Stop',
+        fastTitle: 'F.A.S.T. Stroke Check', aidGuidesTitle: 'First Aid Protocols',
+        calcTitle: 'Health Calculators', calcBmiTitle: 'BMI + Daily Water Intake',
+        heightLbl: 'Height (cm)', weightLbl: 'Weight (kg)', calcBtn: 'Calculate',
+        calcHrTitle: 'Heart Rate Zones & °C ↔ °F', ageLbl: 'Age (yrs)',
+        iceTitle: 'Emergency Medical Passport (ICE)', iceSub: 'Auto-saved locally on your device',
+        pdfBtn: 'PDF Report', iceName: 'Full Name', iceDob: 'Date of Birth', iceBlood: 'Blood Type',
+        iceIns: 'Health Insurance / EHIC #', iceAllergy: 'Allergies', iceChronic: 'Chronic Conditions',
+        iceContact: 'Emergency Contact (ICE)', iceMeds: 'Regular Medications',
+        backupTitle: 'Backup & GitHub PWA', expJson: 'Export JSON Backup', impJson: 'Restore JSON', installApp: 'Install App',
+        setTitle: 'VitalVK AI Settings (GitHub Pages)',
+        setDesc: 'Paste your free Google Gemini API key to enable AI on GitHub Pages. Stored strictly in your browser (localStorage).',
+        modelLbl: 'Gemini Model', saveTestBtn: 'Save & Test', removeKeyBtn: 'Remove Key',
+        pdfModalTitle: 'Medical Report Preview', dlPdf: 'Download PDF', dlPng: 'Save PNG', printBtn: 'Print',
+        aiConnected: '🟢 Gemini AI Connected', aiOffline: '🟡 No API Key (Offline Mode)',
+        copied: 'Copied!', saved: 'Saved!', noData: 'No records yet.',
+        expExpired: 'EXPIRED', expSoon: 'Expiring soon', expOk: 'Valid',
+        normOk: 'Normal', normWarn: 'Borderline', normHigh: 'High', normLow: 'Low',
+        quickAi: ['Analyze my logged vitals', 'How to explain at a Czech pharmacy?', 'Prepare questions for my doctor', 'Explain CRP & white blood cells']
+      },
+      de: {
+        appSub: 'Medizinischer Übersetzer, Werte & KI-Helfer',
+        navTr: 'Übersetzer', navVit: 'Werte', navMeds: 'Apotheke', navAid: 'Erste Hilfe', navIce: 'Notfallpass',
+        trTitle: 'Interaktive Arztkarte', trSub: 'Wählen Sie Körperbereich, Symptome und Schmerzstärke',
+        flipBody: 'Rücken / Vorne', front: 'VORDERSEITE', back: 'RÜCKSEITE', partSkin: 'Haut / Ausschlag',
+        sympLabel: 'Symptome (Mehrfachauswahl)', painLabel: 'Schmerzstärke (1–10)',
+        durLabel: 'Seit wann?', cardLangLabel: 'Kartensprache',
+        docCardTitle: 'Karte für Arzt / Apotheke', speakBtn: 'Vorlesen', fullBtn: 'Vollbild', copyBtn: 'Kopieren',
+        aiTrTitle: 'KI Freier Medizin-Übersetzer', aiTrSub: 'Schreiben Sie Ihren Satz – KI übersetzt präzise für Arzt/Apotheke',
+        aiTrPh: 'Z.B.: Seit gestern habe ich Rückenschmerzen nach schwerem Heben und bin allergisch gegen Penicillin...',
+        aiTrBtn: 'Mit KI übersetzen', phrasesTitle: 'Schnelle Sätze für Apotheke & Arzt',
+        aiSub: 'Persönlicher Assistent mit Google Gemini', apiKeyBtn: 'API-Schlüssel', clearBtn: 'Leeren',
+        chatPh: 'Fragen Sie VitalVK AI (Symptome, Normwerte, Apotheke, Arztfragen)...',
+        disclaimer: 'VitalVK AI dient nur zur Information und stellt keine Diagnosen. Im Notfall 112 anrufen.',
+        vitTitle: 'Vitalwerte', vitSub: 'Werte eingeben für sofortige Bewertung & Tagebuch',
+        aiAnalyzeBtn: 'KI-Analyse', bpSys: 'Systolisch', bpDia: 'Diastolisch', pulseLbl: 'Puls (bpm)',
+        tempLbl: 'Temp. (°C)', glucLbl: 'Zucker (mmol/L)', saveVitalBtn: 'Messung speichern',
+        chartTitle: 'Verlauf (Blutdruck & Puls)', histTitle: 'Messprotokoll',
+        normsTitle: 'Referenzwerte', normSearchPh: 'Parameter suchen (Hämoglobin, CRP, Glukose, TSH)...',
+        thParam: 'Parameter', thNorm: 'Normwert', thNote: 'Hinweis',
+        medsTitle: 'Hausapotheke & Einnahme', medsSub: 'Tägliche Einnahme und Ablaufdatum verfolgen',
+        medName: 'Medikament / Vitamin', medDose: 'Dosis / Zeit', medExp: 'Ablaufdatum', addBtn: 'Hinzufügen',
+        medListTitle: 'Meine Medikamente heute', taken: 'Eingenommen', takeNow: 'Als eingenommen markieren',
+        sosTitle: 'Notrufnummern', sosEU: 'Europa', sosCZ: 'Rettungsdienst (CZ)', sosFire: 'Feuerwehr (CZ)', sosPol: 'Polizei (CZ)',
+        cprTitle: 'CPR Metronom (110 BPM)', cprSub: 'Rhythmus für Herzdruckmassage', cprStart: 'Start', cprStop: 'Stopp',
+        fastTitle: 'F.A.S.T. Schlaganfall-Test', aidGuidesTitle: 'Erste-Hilfe-Anleitungen',
+        calcTitle: 'Gesundheitsrechner', calcBmiTitle: 'BMI + Tageswasserbedarf',
+        heightLbl: 'Größe (cm)', weightLbl: 'Gewicht (kg)', calcBtn: 'Berechnen',
+        calcHrTitle: 'Pulszonen & °C ↔ °F', ageLbl: 'Alter (J.)',
+        iceTitle: 'Notfallpass (ICE)', iceSub: 'Wird lokal auf dem Gerät gespeichert',
+        pdfBtn: 'PDF-Bericht', iceName: 'Vollständiger Name', iceDob: 'Geburtsdatum', iceBlood: 'Blutgruppe',
+        iceIns: 'Versichertenkarte / EHIC', iceAllergy: 'Allergien', iceChronic: 'Chronische Krankheiten',
+        iceContact: 'Notfallkontakt (ICE)', iceMeds: 'Dauermedikation',
+        backupTitle: 'Backup & GitHub PWA', expJson: 'JSON-Backup laden', impJson: 'JSON laden', installApp: 'App installieren',
+        setTitle: 'VitalVK AI Einstellungen',
+        setDesc: 'Fügen Sie Ihren kostenlosen Google Gemini API-Schlüssel ein. Speicherung nur lokal im Browser.',
+        modelLbl: 'Gemini-Modell', saveTestBtn: 'Speichern & Testen', removeKeyBtn: 'Schlüssel löschen',
+        pdfModalTitle: 'Vorschau des Arztberichts', dlPdf: 'PDF herunterladen', dlPng: 'PNG speichern', printBtn: 'Drucken',
+        aiConnected: '🟢 Gemini AI aktiv', aiOffline: '🟡 Kein API-Schlüssel (Offline)',
+        copied: 'Kopiert!', saved: 'Gespeichert!', noData: 'Noch keine Einträge.',
+        expExpired: 'ABGELAUFEN', expSoon: 'Läuft bald ab', expOk: 'Gültig',
+        normOk: 'Normal', normWarn: 'Grenzwertig', normHigh: 'Hoch', normLow: 'Niedrig',
+        quickAi: ['Analysiere meine Werte', 'Was sage ich in der Apotheke?', 'Fragen für den Arzt vorbereiten', 'CRP und Leukozyten erklären']
+      }
+    };
+
+    // ==================== MEDICAL DATA ====================
+    const BODY_PARTS = {
+      head:    { bg: 'главата', cz: 'hlava', en: 'head', de: 'Kopf' },
+      throat:  { bg: 'гърлото / врата', cz: 'krk / hrdlo', en: 'throat / neck', de: 'Hals / Rachen' },
+      chest:   { bg: 'гърдите / горната част на гърба', cz: 'hrudník / horní část zad', en: 'chest / upper back', de: 'Brust / oberer Rücken' },
+      abdomen: { bg: 'корема / кръста', cz: 'břicho / bedra', en: 'abdomen / lower back', de: 'Bauch / unterer Rücken' },
+      arm:     { bg: 'ръката / рамото', cz: 'ruka / rameno', en: 'arm / shoulder', de: 'Arm / Schulter' },
+      leg:     { bg: 'крака / коляното', cz: 'noha / koleno', en: 'leg / knee', de: 'Bein / Knie' },
+      skin:    { bg: 'кожата', cz: 'kůže', en: 'skin', de: 'Haut' }
+    };
+
+    const SYMPTOMS = [
+      { id: 'sharp',   bg: 'Остра болка', cz: 'Ostrá bolest', en: 'Sharp pain', de: 'Stechender Schmerz' },
+      { id: 'dull',    bg: 'Тъпа / пулсираща болка', cz: 'Tupá / pulzující bolest', en: 'Dull / throbbing pain', de: 'Dumpfer Schmerz' },
+      { id: 'fever',   bg: 'Температура', cz: 'Horečka', en: 'Fever', de: 'Fieber' },
+      { id: 'cough',   bg: 'Кашлица', cz: 'Kašel', en: 'Cough', de: 'Husten' },
+      { id: 'nausea',  bg: 'Гадене', cz: 'Nevolnost', en: 'Nausea', de: 'Übelkeit' },
+      { id: 'dizzy',   bg: 'Замайване', cz: 'Závratě', en: 'Dizziness', de: 'Schwindel' },
+      { id: 'breath',  bg: 'Задух', cz: 'Dušnost', en: 'Shortness of breath', de: 'Atemnot' },
+      { id: 'swell',   bg: 'Оток / подуване', cz: 'Otok', en: 'Swelling', de: 'Schwellung' },
+      { id: 'rash',    bg: 'Обрив / сърбеж', cz: 'Vyrážka / svědění', en: 'Rash / itching', de: 'Ausschlag / Juckreiz' },
+      { id: 'stiff',   bg: 'Скованост', cz: 'Ztuhlost', en: 'Stiffness', de: 'Steifheit' },
+      { id: 'fatigue', bg: 'Силна умора', cz: 'Silná únava', en: 'Severe fatigue', de: 'Starke Müdigkeit' },
+      { id: 'wound',   bg: 'Рана / травма', cz: 'Rána / úraz', en: 'Wound / injury', de: 'Wunde / Verletzung' }
+    ];
+
+    const DURATIONS = [
+      { id: 'hours', bg: 'от няколко часа', cz: 'několik hodin', en: 'for a few hours', de: 'seit einigen Stunden' },
+      { id: 'today', bg: 'от днес', cz: 'od dneška', en: 'since today', de: 'seit heute' },
+      { id: 'yest',  bg: 'от вчера', cz: 'od včerejška', en: 'since yesterday', de: 'seit gestern' },
+      { id: 'days',  bg: 'от 2–4 дни', cz: '2–4 dny', en: 'for 2–4 days', de: 'seit 2–4 Tagen' },
+      { id: 'week',  bg: 'повече от седмица', cz: 'více než týden', en: 'over a week', de: 'seit über einer Woche' }
+    ];
+
+    const PHRASES = [
+      { bg: 'Имам нужда от лекар, моля.', cz: 'Potřebuji lékaře, prosím.', en: 'I need a doctor, please.', de: 'Ich brauche bitte einen Arzt.' },
+      { bg: 'Не говоря добре езика, може ли по-бавно?', cz: 'Nemluvím dobře česky, můžete prosím pomaleji?', en: 'I do not speak well, could you speak slower?', de: 'Ich spreche nicht gut Deutsch, bitte langsamer.' },
+      { bg: 'Имам алергия към лекарства.', cz: 'Mám alergii na léky.', en: 'I am allergic to medications.', de: 'Ich bin allergisch gegen Medikamente.' },
+      { bg: 'Търся нещо за болка и температура.', cz: 'Hledám něco na bolest a horečku.', en: 'I need something for pain and fever.', de: 'Ich brauche etwas gegen Schmerzen und Fieber.' },
+      { bg: 'Търся лекарство за гърло и кашлица.', cz: 'Potřebuji něco na bolest v krku a kašel.', en: 'I need medicine for sore throat and cough.', de: 'Ich brauche etwas gegen Halsschmerzen und Husten.' },
+      { bg: 'Търся гел/крем за болки в гърба и мускулите.', cz: 'Hledám gel nebo mast na bolest zad a svalů.', en: 'I need a gel/cream for back and muscle pain.', de: 'Ich suche ein Gel gegen Rücken- und Muskelschmerzen.' },
+      { bg: 'Как се приема това лекарство — преди или след храна?', cz: 'Jak se tento lék užívá — před jídlem nebo po jídle?', en: 'How should I take this — before or after meals?', de: 'Wie nehme ich das ein — vor oder nach dem Essen?' },
+      { bg: 'Имам европейска здравна карта (EHIC).', cz: 'Mám evropský průkaz zdravotního pojištění (EHIC).', en: 'I have a European Health Insurance Card (EHIC).', de: 'Ich habe eine Europäische Krankenversicherungskarte.' },
+      { bg: 'Може ли да ми дадете касова бележка / документ за работа?', cz: 'Můžete mi dát potvrzení pro zaměstnavatele (neschopenku)?', en: 'Can I get a medical certificate for work?', de: 'Kann ich eine Arbeitsunfähigkeitsbescheinigung bekommen?' },
+      { bg: 'Приемам тези постоянни лекарства.', cz: 'Užívám tyto pravidelné léky.', en: 'I take these regular medications.', de: 'Ich nehme regelmäßig diese Medikamente ein.' }
+    ];
+
+    const NORMS = [
+      { p: { bg:'Кръвно налягане', cz:'Krevní tlak', en:'Blood Pressure', de:'Blutdruck' }, v: '< 120 / 80 mmHg', n: { bg:'Високо ≥ 140/90', cz:'Vysoký ≥ 140/90', en:'High ≥ 140/90', de:'Hoch ≥ 140/90' } },
+      { p: { bg:'Пулс в покой', cz:'Klidový puls', en:'Resting Pulse', de:'Ruhepuls' }, v: '60 – 100 /min', n: { bg:'При спортисти 50–60', cz:'Sportovci 50–60', en:'Athletes 50–60', de:'Sportler 50–60' } },
+      { p: { bg:'Телесна температура', cz:'Tělesná teplota', en:'Body Temp', de:'Körpertemperatur' }, v: '36.1 – 37.2 °C', n: { bg:'Фебрилитет ≥ 38.0 °C', cz:'Horečka ≥ 38.0 °C', en:'Fever ≥ 38.0 °C', de:'Fieber ≥ 38.0 °C' } },
+      { p: { bg:'Кислород (SpO₂)', cz:'Saturace (SpO₂)', en:'Oxygen (SpO₂)', de:'Sauerstoff (SpO₂)' }, v: '95 – 100 %', n: { bg:'< 92% търси лекар', cz:'< 92% k lékaři', en:'< 92% seek care', de:'< 92% Arzt aufsuchen' } },
+      { p: { bg:'Кръвна захар (на гладно)', cz:'Glukóza (nalačno)', en:'Fasting Glucose', de:'Nüchternblutzucker' }, v: '3.9 – 5.5 mmol/L', n: { bg:'Преддиабет 5.6–6.9', cz:'Prediabetes 5.6–6.9', en:'Prediabetes 5.6–6.9', de:'Prädiabetes 5.6–6.9' } },
+      { p: { bg:'Хемоглобин (Hb)', cz:'Hemoglobin (Hb)', en:'Hemoglobin (Hb)', de:'Hämoglobin (Hb)' }, v: 'M: 135–175 | F: 120–160 g/L', n: { bg:'Пренос на кислород', cz:'Přenos kyslíku', en:'Oxygen transport', de:'Sauerstofftransport' } },
+      { p: { bg:'Левкоцити (WBC)', cz:'Leukocyty (WBC)', en:'White Blood Cells', de:'Leukozyten (WBC)' }, v: '4.0 – 10.0 ×10⁹/L', n: { bg:'Повишени при инфекция', cz:'Zvýšené při infekci', en:'Elevated in infection', de:'Erhöht bei Infektion' } },
+      { p: { bg:'Тромбоцити (PLT)', cz:'Trombocyty (PLT)', en:'Platelets (PLT)', de:'Thrombozyten (PLT)' }, v: '150 – 400 ×10⁹/L', n: { bg:'Кръвосъсирване', cz:'Srážení krve', en:'Blood clotting', de:'Blutgerinnung' } },
+      { p: { bg:'CRP (С-реактивен протеин)', cz:'CRP', en:'CRP (Inflammation)', de:'CRP (Entzündung)' }, v: '< 5.0 mg/L', n: { bg:'Маркер за възпаление', cz:'Zánětlivý marker', en:'Inflammation marker', de:'Entzündungsmarker' } },
+      { p: { bg:'Общ холестерол', cz:'Celkový cholesterol', en:'Total Cholesterol', de:'Gesamtcholesterin' }, v: '< 5.0 mmol/L', n: { bg:'LDL < 3.0 mmol/L', cz:'LDL < 3.0 mmol/L', en:'LDL < 3.0 mmol/L', de:'LDL < 3.0 mmol/L' } },
+      { p: { bg:'TSH (Щитовидна жлеза)', cz:'TSH (Štítná žláza)', en:'TSH (Thyroid)', de:'TSH (Schilddrüse)' }, v: '0.4 – 4.0 mIU/L', n: { bg:'Функция на жлезата', cz:'Funkce štítné žlázy', en:'Thyroid function', de:'Schilddrüsenfunktion' } },
+      { p: { bg:'Креатинин (бъбреци)', cz:'Kreatinin (ledviny)', en:'Creatinine (kidney)', de:'Kreatinin (Niere)' }, v: 'M: 62–106 | F: 44–80 µmol/L', n: { bg:'Бъбречна функция', cz:'Funkce ledvin', en:'Kidney function', de:'Nierenfunktion' } },
+      { p: { bg:'ALT / AST (черен дроб)', cz:'ALT / AST (játra)', en:'ALT / AST (liver)', de:'ALT / AST (Leber)' }, v: '< 40 U/L', n: { bg:'Чернодробни ензими', cz:'Jaterní enzymy', en:'Liver enzymes', de:'Leberenzyme' } }
+    ];
+
+    const FAST_DATA = {
+      bg: ['<b>F (Face / Лице):</b> Усмихни се — увисва ли единият ъгъл на устата?', '<b>A (Arms / Ръце):</b> Вдигни двете ръце — отпуска ли се едната?', '<b>S (Speech / Говор):</b> Повтори просто изречение — завален ли е говорът?', '<b>T (Time / Време):</b> При който и да е признак — звънни на 112/155 ВЕДНАГА!'],
+      cz: ['<b>F (Face / Obličej):</b> Usmějte se — neklesá jeden koutek úst?', '<b>A (Arms / Paže):</b> Zvedněte obě ruce — nepadá jedna?', '<b>S (Speech / Řeč):</b> Zopakujte větu — není řeč nezřetelná?', '<b>T (Time / Čas):</b> Při jakémkoli příznaku volejte IHNED 155 / 112!'],
+      en: ['<b>F (Face):</b> Ask to smile — does one side droop?', '<b>A (Arms):</b> Raise both arms — does one drift down?', '<b>S (Speech):</b> Repeat a simple phrase — is speech slurred?', '<b>T (Time):</b> If any sign is present, call 112 immediately!'],
+      de: ['<b>F (Face):</b> Lächeln — hängt ein Mundwinkel herab?', '<b>A (Arms):</b> Beide Arme heben — sinkt ein Arm ab?', '<b>S (Speech):</b> Einfachen Satz nachsprechen — klingt er verwaschen?', '<b>T (Time):</b> Bei jedem Anzeichen sofort 112 anrufen!']
+    };
+
+    const AID_GUIDES = {
+      bg: [
+        { t: '🔥 Изгаряне', s: ['Охлаждай под хладка течаща вода (не ледена!) 15–20 минути.', 'Свали пръстени и часовник преди да се появи оток.', 'Не пукай мехурите и не мажи с олио/масло/крем.', 'Покрий със стерилна незалепваща марля. При голяма площ — лекар/112.'] },
+        { t: '🩸 Силно кървене', s: ['Притисни директно раната с чиста кърпа или марля с постоянен натиск.', 'Повдигни крайника над нивото на сърцето, ако няма фрактура.', 'Ако превръзката прогизне, сложи нова отгоре — не махай първата.', 'При артериално кървене или шок звънни веднага на 112.'] },
+        { t: '😮‍💨 Задавяне', s: ['Насърчи пострадалия да кашля силно, ако може да диша.', 'Ако не може да диша/говори: 5 резки удара между плешките при наведен напред торс.', 'Ако не помогне: 5 коремни притискания (хватка на Хаймлих) над пъпа.', 'Редувай 5 удара и 5 притискания; при загуба на съзнание звънни 112 и започни CPR.'] },
+        { t: '😵 Припадък', s: ['Положи човека по гръб на безопасно място и повдигни краката на ~30 см.', 'Разхлаби стегнати дрехи около врата и осигури свеж въздух.', 'Не давай вода или храна, докато не е напълно в съзнание.', 'Ако не се свести до 1–2 минути или има травма на главата — звънни 112.'] },
+        { t: '🐝 Тежка алергична реакция', s: ['Следи за оток на устни/език, затруднено дишане или копривна треска.', 'Ако има предписан автоинжектор с адреналин (EpiPen), използвай го веднага във външната част на бедрото.', 'Звънни на 112 / 155 незабавно, дори симптомите временно да отслабнат.'] }
+      ],
+      cz: [
+        { t: '🔥 Popálenina', s: ['Chlaďte vlažnou tekoucí vodou (ne ledovou) 15–20 minut.', 'Sundejte prstýnky a hodinky před vznikem otoku.', 'Nepropichujte puchýře a nemažte olejem ani mastmi.', 'Překryjte sterilním krytím; u větších popálenin volejte 155.'] },
+        { t: '🩸 Silné krvácení', s: ['Stlačte ránu přímo čistým obvazem nebo látkou.', 'Zvedněte poraněnou končetinu nad úroveň srdce.', 'Pokud obvaz prosákne, přiložte další vrstvu (první nesundávejte).', 'Volejte 155 / 112.'] },
+        { t: '😮‍💨 Dušení (cizí těleso)', s: ['Vyzvěte postiženého k silnému kašli.', 'Pokud nemůže dýchat: 5 úderů mezi lopatky v předklonu.', 'Poté 5× Heimlichův manévr (stlačení nadbřišku).', 'Při bezvědomí volejte 155 a zahajte resuscitaci (CPR).'] },
+        { t: '😵 Mdloba', s: ['Položte člověka na záda a zvedněte nohy asi o 30 cm.', 'Uvolněte těsný oděv kolem krku a zajistěte čerstvý vzduch.', 'Nepodávejte tekutiny, dokud není plně při vědomí.'] }
+      ],
+      en: [
+        { t: '🔥 Burns', s: ['Cool under cool running water (not ice) for 15–20 minutes.', 'Remove rings/watches before swelling starts.', 'Do not pop blisters or apply oil/butter.', 'Cover loosely with sterile gauze; seek medical care for large/deep burns.'] },
+        { t: '🩸 Severe Bleeding', s: ['Apply firm direct pressure with clean cloth or sterile gauze.', 'Elevate the limb if possible.', 'Do not remove soaked dressings — add another layer on top.', 'Call 112 immediately for heavy or pulsing bleeding.'] },
+        { t: '😮‍💨 Choking', s: ['Encourage strong coughing if the person can breathe.', 'If silent/unable to breathe: give 5 sharp back blows between shoulder blades.', 'Follow with 5 abdominal thrusts (Heimlich maneuver).', 'Call 112 and start CPR if unconscious.'] },
+        { t: '😵 Fainting', s: ['Lay the person flat on their back and elevate legs ~30 cm.', 'Loosen tight clothing and ensure fresh air.', 'Do not give water until fully alert. Call 112 if recovery takes >2 min.'] }
+      ],
+      de: [
+        { t: '🔥 Verbrennung', s: ['15–20 Minuten mit kühlem (nicht eiskaltem) Wasser kühlen.', 'Ringe und Uhren vor dem Anschwellen entfernen.', 'Blasen nicht öffnen, kein Öl oder Hausmittel auftragen.', 'Steril abdecken; bei größeren Flächen 112 rufen.'] },
+        { t: '🩸 Starke Blutung', s: ['Festen direkten Druck mit sauberem Tuch oder Verband ausüben.', 'Gliedmaße hochlagern.', 'Durchbluteten Verband nicht entfernen, sondern weiteren darüberlegen.', 'Sofort 112 anrufen.'] },
+        { t: '😮‍💨 Ersticken', s: ['Zum kräftigen Husten auffordern.', 'Falls keine Luft mehr kommt: 5 kräftige Schläge zwischen die Schulterblätter.', 'Danach 5 Oberbauchkompressionen (Heimlich-Griff).', 'Bei Bewusstlosigkeit 112 wählen und CPR starten.'] },
+        { t: '😵 Ohnmacht', s: ['Flach hinlegen und Beine ca. 30 cm hochlagern.', 'Enge Kleidung lockern, frische Luft sichern.', 'Erst bei vollem Bewusstsein Wasser geben.'] }
+      ]
+    };
+
+    // ==================== STATE ====================
+    const state = {
+      lang: localStorage.getItem('vitalvk_lang') || 'bg',
+      theme: localStorage.getItem('vitalvk_theme') || 'dark',
+      bodySide: 'front',
+      part: 'head',
+      symptoms: ['sharp'],
+      pain: 5,
+      dur: 'today',
+      cardLang: localStorage.getItem('vitalvk_card_lang') || 'cz',
+      vitals: JSON.parse(localStorage.getItem('vitalvk_vitals') || '[]'),
+      meds: JSON.parse(localStorage.getItem('vitalvk_meds') || '[]'),
+      ice: JSON.parse(localStorage.getItem('vitalvk_ice') || '{}'),
+      chat: JSON.parse(localStorage.getItem('vitalvk_chat') || '[]'),
+      apiKey: localStorage.getItem('vitalvk_api_key') || '',
+      model: localStorage.getItem('vitalvk_model') || 'gemini-2.5-flash',
+      lastAiTranslation: ''
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.bg[k] || k;
+
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // ==================== THEME & LANGUAGE ====================
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      $('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      localStorage.setItem('vitalvk_theme', state.theme);
+    }
+
+    function applyLang() {
+      document.documentElement.lang = state.lang;
+      localStorage.setItem('vitalvk_lang', state.lang);
+      document.querySelectorAll('.lang-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.lang === state.lang);
+      });
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+      $('bodySideLabel').textContent = state.bodySide === 'front' ? t('front') : t('back');
+      renderSymptoms();
+      renderDurations();
+      renderDoctorCard();
+      renderPhrases();
+      renderAiStatus();
+      renderQuickAi();
+      renderVitalsHistory();
+      renderNorms();
+      renderMeds();
+      renderFastAndGuides();
+    }
+
+    // ==================== TRANSLATOR ====================
+    function renderSymptoms() {
+      const box = $('symptomChips');
+      box.innerHTML = SYMPTOMS.map((s) =>
+        `<button class="chip ${state.symptoms.includes(s.id) ? 'selected' : ''}" data-sym="${s.id}">${s[state.lang]}</button>`
+      ).join('');
+      box.querySelectorAll('.chip').forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.dataset.sym;
+          if (state.symptoms.includes(id)) state.symptoms = state.symptoms.filter((x) => x !== id);
+          else state.symptoms.push(id);
+          renderSymptoms();
+          renderDoctorCard();
+        };
+      });
+    }
+
+    function renderDurations() {
+      const sel = $('durSelect');
+      sel.innerHTML = DURATIONS.map((d) => `<option value="${d.id}" ${d.id === state.dur ? 'selected' : ''}>${d[state.lang]}</option>`).join('');
+    }
+
+    function buildCardText(lang) {
+      const partText = (BODY_PARTS[state.part] || BODY_PARTS.head)[lang];
+      const sympList = state.symptoms.map((id) => {
+        const s = SYMPTOMS.find((x) => x.id === id);
+        return s ? s[lang].toLowerCase() : '';
+      }).filter(Boolean);
+      const durText = (DURATIONS.find((d) => d.id === state.dur) || DURATIONS[0])[lang];
+      const sympStr = sympList.length ? sympList.join(', ') : (lang === 'cz' ? 'bolest' : lang === 'de' ? 'Schmerzen' : lang === 'en' ? 'pain' : 'болка');
+
+      const allergyNote = state.ice.allergy
+        ? (lang === 'cz' ? ` Alergie: ${state.ice.allergy}.` : lang === 'de' ? ` Allergien: ${state.ice.allergy}.` : lang === 'en' ? ` Allergies: ${state.ice.allergy}.` : ` Алергии: ${state.ice.allergy}.`)
+        : '';
+
+      if (lang === 'cz') {
+        return `Dobrý den, mám problém v oblasti: ${partText}. Příznaky: ${sympStr}. Trvá to ${durText}. Intenzita bolesti je ${state.pain} z 10.${allergyNote}`;
+      }
+      if (lang === 'de') {
+        return `Guten Tag, ich habe Beschwerden im Bereich: ${partText}. Symptome: ${sympStr}. Dauer: ${durText}. Schmerzstärke: ${state.pain} von 10.${allergyNote}`;
+      }
+      if (lang === 'en') {
+        return `Hello, I have a problem in the ${partText} area. Symptoms: ${sympStr}. Duration: ${durText}. Pain intensity is ${state.pain} out of 10.${allergyNote}`;
+      }
+      return `Здравейте, имам оплакване в областта на ${partText}. Симптоми: ${sympStr}. Продължителност: ${durText}. Сила на болката: ${state.pain} от 10.${allergyNote}`;
+    }
+
+    function renderDoctorCard() {
+      const cl = state.cardLang;
+      $('cardLangSelect').value = cl;
+      $('cardLangBadge').textContent = cl.toUpperCase();
+      $('doctorCardMain').textContent = buildCardText(cl);
+      $('doctorCardSub').textContent = cl !== state.lang ? buildCardText(state.lang) : '';
+      document.querySelectorAll('.body-zone, #skinPartChip').forEach((el) => {
+        el.classList.toggle('active', el.dataset.part === state.part);
+        el.classList.toggle('selected', el.dataset.part === state.part);
+      });
+      $('painBadge').textContent = state.pain;
+      $('painBadge').style.background = state.pain >= 8 ? 'var(--danger)' : state.pain >= 4 ? 'var(--warn)' : 'var(--ok)';
+      $('painBadge').style.color = state.pain >= 8 ? '#fff' : '#090e1a';
+    }
+
+    function speakText(text, langCode) {
+      if (!('speechSynthesis' in window)) { toast('Speech not supported'); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const map = { bg: 'bg-BG', cz: 'cs-CZ', en: 'en-US', de: 'de-DE' };
+      u.lang = map[langCode] || 'cs-CZ';
+      u.rate = 0.94;
+      window.speechSynthesis.speak(u);
+    }
+
+    function renderPhrases() {
+      const target = state.cardLang;
+      $('phrasesList').innerHTML = PHRASES.map((p, idx) => `
+        <div class="phrase-item">
+          <div>
+            <div class="phrase-main">${p[target]}</div>
+            <div class="phrase-native">${p[state.lang]}</div>
+          </div>
+          <button class="btn btn-sm" data-pidx="${idx}">🔊</button>
+        </div>
+      `).join('');
+      $('phrasesList').querySelectorAll('button').forEach((b) => {
+        b.onclick = () => speakText(PHRASES[+b.dataset.pidx][state.cardLang], state.cardLang);
+      });
+    }
+
+    // ==================== GEMINI AI ENGINE (GITHUB PAGES READY) ====================
+    function renderAiStatus() {
+      const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 10);
+      $('aiDot').classList.toggle('on', hasKey);
+      $('aiStatusText').innerHTML = hasKey
+        ? `<span class="badge badge-ok">${t('aiConnected')} (${state.model})</span>`
+        : `<span class="badge badge-warn">${t('aiOffline')}</span>`;
+    }
+
+    function renderQuickAi() {
+      const items = t('quickAi');
+      $('aiQuickChips').innerHTML = items.map((q) => `<button class="chip">${q}</button>`).join('');
+      $('aiQuickChips').querySelectorAll('.chip').forEach((c) => {
+        c.onclick = () => {
+          $('chatInput').value = c.textContent;
+          sendAiMessage();
+        };
+      });
+    }
+
+    function renderChat() {
+      const box = $('chatBox');
+      if (!state.chat.length) {
+        const welcome = state.lang === 'cz'
+          ? 'Ahoj! Jsem VitalVK AI. Pomohu ti s překladem k lékaři, vysvětlením hodnot nebo přípravou otázek na vyšetření.'
+          : state.lang === 'en'
+          ? 'Hi! I am VitalVK AI. I can help translate medical phrases, explain vitals & lab norms, or prepare questions for your doctor.'
+          : state.lang === 'de'
+          ? 'Hallo! Ich bin VitalVK AI. Ich helfe bei Übersetzungen für Arzt/Apotheke, Vitalwerten und Arztfragen.'
+          : 'Здравей! Аз съм VitalVK AI. Мога да превеждам за лекар/аптека, да обяснявам стойности и изследвания или да подготвя въпроси за преглед.';
+        box.innerHTML = `<div class="msg ai">${welcome}</div>`;
+        return;
+      }
+      box.innerHTML = state.chat.map((m, i) => `
+        <div class="msg ${m.role}">
+          <div>${escapeHtml(m.text)}</div>
+          ${m.role === 'ai' ? `<div class="msg-actions"><button class="btn btn-sm" data-cidx="${i}">📋</button><button class="btn btn-sm" data-sidx="${i}">🔊</button></div>` : ''}
+        </div>
+      `).join('');
+      box.querySelectorAll('[data-cidx]').forEach((b) => {
+        b.onclick = () => { navigator.clipboard?.writeText(state.chat[+b.dataset.cidx].text); toast(t('copied')); };
+      });
+      box.querySelectorAll('[data-sidx]').forEach((b) => {
+        b.onclick = () => speakText(state.chat[+b.dataset.sidx].text, state.lang);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    async function callGemini(userPrompt, systemExtra = '') {
+      const key = (state.apiKey || '').trim();
+      if (!key) {
+        return offlineSmartFallback(userPrompt);
+      }
+      const sys = `You are VitalVK AI, a helpful, concise, empathetic medical communication and health literacy assistant inside a personal PWA app.
+Respond in the user's interface language (${state.lang.toUpperCase()}) unless asked to translate into another language.
+Never claim to diagnose or prescribe; give clear, practical, structured guidance, highlight red-flag warning signs when relevant, and remind to consult a doctor or call 112 for emergencies.
+Keep answers well-structured with short bullet points. ${systemExtra}`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sys }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          generationConfig: { temperature: 0.4, maxOutputTokens: 900 }
+        })
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const txt = data.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
+      if (!txt) throw new Error('Empty AI response');
+      return txt.trim();
+    }
+
+    function offlineSmartFallback(prompt) {
+      const low = prompt.toLowerCase();
+      let info = '';
+      if (low.includes('стойност') || low.includes('hodnot') || low.includes('vital') || low.includes('werte')) {
+        if (state.vitals.length) {
+          const v = state.vitals[0];
+          info = `📊 Последен запис (${v.date}): Кръвно ${v.sys || '—'}/${v.dia || '—'} mmHg, Пулс ${v.pulse || '—'}, Темп. ${v.temp || '—'}°C, Захар ${v.gluc || '—'} mmol/L, SpO₂ ${v.spo2 || '—'}%.\n` +
+                 `• Нормално кръвно: под 120/80 mmHg (повишено ≥ 140/90).\n• Нормален пулс: 60–100 уд/мин.\n• Нормална сатурация: 95–100%.\n`;
+        } else {
+          info = 'Нямаш запазени измервания в раздел „Стойности“. Въведи ги първо и пробвай отново.\n';
+        }
+      } else if (low.includes('crp') || low.includes('левкоцит') || low.includes('leukocyt')) {
+        info = '🧪 Бърза справка:\n• CRP (норма < 5 mg/L): маркер за възпаление (често се покачва по-силно при бактериални инфекции).\n• Левкоцити WBC (норма 4.0–10.0 ×10⁹/L): бели кръвни клетки на имунната система.\nВинаги ги обсъждай с лекар спрямо симптомите ти.\n';
+      } else if (low.includes('аптек') || low.includes('lékárn') || low.includes('pharmac')) {
+        info = '💊 Полезни фрази за чешка аптека:\n• „Dobrý den, potřebuji něco na bolest a horečku.“ (Нещо за болка и температура)\n• „Mám alergii na...“ (Имам алергия към...)\n• „Jak se tento lék užívá?“ (Как се приема?)\n';
+      } else {
+        info = '💡 В момента си в Офлайн режим (без въведен Gemini API ключ).\n';
+      }
+      return info + '\n🔑 За пълни ИИ отговори и свободен превод натисни ⚙️ горе вдясно и постави своя безплатен ключ от aistudio.google.com/apikey.';
+    }
+
+    async function sendAiMessage(customText = null) {
+      const inp = $('chatInput');
+      const text = (customText ?? inp.value).trim();
+      if (!text) return;
+      if (!customText) inp.value = '';
+      state.chat.push({ role: 'user', text });
+      state.chat.push({ role: 'ai', text: '⏳ ...' });
+      renderChat();
+
+      // Provide compact user vitals context if helpful
+      const latest = state.vitals.slice(0, 5).map((v) => `${v.date}: BP ${v.sys||'-'}/${v.dia||'-'}, HR ${v.pulse||'-'}, T ${v.temp||'-'}, Glu ${v.gluc||'-'}, SpO2 ${v.spo2||'-'}`).join(' | ');
+      const ctx = latest ? `Recent user logged vitals (for context only if relevant): ${latest}.` : '';
+
+      try {
+        const reply = await callGemini(text, ctx);
+        state.chat[state.chat.length - 1] = { role: 'ai', text: reply };
+      } catch (e) {
+        state.chat[state.chat.length - 1] = { role: 'ai', text: `⚠️ AI Error: ${e.message}\n\n${offlineSmartFallback(text)}` };
+      }
+      localStorage.setItem('vitalvk_chat', JSON.stringify(state.chat.slice(-24)));
+      renderChat();
+    }
+
+    // ==================== VITALS, CHART & NORMS ====================
+    function evalVitalValues(sys, dia, pulse, temp, gluc, spo2) {
+      const tags = [];
+      if (sys && dia) {
+        if (sys >= 140 || dia >= 90) tags.push({ cls: 'badge-danger', txt: `BP ${sys}/${dia}: ${t('normHigh')}` });
+        else if (sys >= 130 || dia >= 85) tags.push({ cls: 'badge-warn', txt: `BP ${sys}/${dia}: ${t('normWarn')}` });
+        else if (sys < 90 || dia < 60) tags.push({ cls: 'badge-warn', txt: `BP ${sys}/${dia}: ${t('normLow')}` });
+        else tags.push({ cls: 'badge-ok', txt: `BP ${sys}/${dia}: ${t('normOk')}` });
+      }
+      if (pulse) {
+        if (pulse > 100) tags.push({ cls: 'badge-warn', txt: `HR ${pulse}: ${t('normHigh')}` });
+        else if (pulse < 55) tags.push({ cls: 'badge-warn', txt: `HR ${pulse}: ${t('normLow')}` });
+        else tags.push({ cls: 'badge-ok', txt: `HR ${pulse}: ${t('normOk')}` });
+      }
+      if (temp) {
+        if (temp >= 38.0) tags.push({ cls: 'badge-danger', txt: `${temp}°C: ${t('normHigh')}` });
+        else if (temp >= 37.3) tags.push({ cls: 'badge-warn', txt: `${temp}°C: ${t('normWarn')}` });
+        else tags.push({ cls: 'badge-ok', txt: `${temp}°C: ${t('normOk')}` });
+      }
+      if (gluc) {
+        if (gluc >= 7.0) tags.push({ cls: 'badge-danger', txt: `Glu ${gluc}: ${t('normHigh')}` });
+        else if (gluc < 3.9) tags.push({ cls: 'badge-danger', txt: `Glu ${gluc}: ${t('normLow')}` });
+        else if (gluc > 5.5) tags.push({ cls: 'badge-warn', txt: `Glu ${gluc}: ${t('normWarn')}` });
+        else tags.push({ cls: 'badge-ok', txt: `Glu ${gluc}: ${t('normOk')}` });
+      }
+      if (spo2) {
+        if (spo2 < 92) tags.push({ cls: 'badge-danger', txt: `SpO₂ ${spo2}%: ${t('normLow')}` });
+        else if (spo2 < 95) tags.push({ cls: 'badge-warn', txt: `SpO₂ ${spo2}%: ${t('normWarn')}` });
+        else tags.push({ cls: 'badge-ok', txt: `SpO₂ ${spo2}%: ${t('normOk')}` });
+      }
+      return tags;
+    }
+
+    function updateLiveEval() {
+      const tags = evalVitalValues(+$('inSys').value, +$('inDia').value, +$('inPulse').value, +$('inTemp').value, +$('inGluc').value, +$('inSpo2').value);
+      $('liveEvalBox').innerHTML = tags.map((x) => `<span class="badge ${x.cls}">${x.txt}</span>`).join('');
+    }
+
+    function renderVitalsHistory() {
+      const box = $('vitalsHistory');
+      $('chartCount').textContent = `${state.vitals.length}`;
+      if (!state.vitals.length) {
+        box.innerHTML = `<div class="card-sub">${t('noData')}</div>`;
+      } else {
+        box.innerHTML = state.vitals.slice(0, 20).map((v, idx) => {
+          const tags = evalVitalValues(v.sys, v.dia, v.pulse, v.temp, v.gluc, v.spo2);
+          return `<div class="vital-row">
+            <div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700">${v.date}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${tags.map((x) => `<span class="badge ${x.cls}">${x.txt}</span>`).join('')}</div>
+            </div>
+            <button class="btn btn-sm btn-danger" data-vdel="${idx}">✕</button>
+          </div>`;
+        }).join('');
+        box.querySelectorAll('[data-vdel]').forEach((b) => {
+          b.onclick = () => {
+            state.vitals.splice(+b.dataset.vdel, 1);
+            localStorage.setItem('vitalvk_vitals', JSON.stringify(state.vitals));
+            renderVitalsHistory();
+          };
+        });
+      }
+      renderVitalsChart();
+    }
+
+    function renderVitalsChart() {
+      const wrap = $('vitalsChartWrap');
+      const data = state.vitals.filter((v) => v.sys || v.pulse).slice(0, 10).reverse();
+      if (data.length < 2) {
+        wrap.innerHTML = `<div class="card-sub" style="padding:12px 0">${t('noData')} (min 2)</div>`;
+        return;
+      }
+      const W = 520, H = 155, pad = 28;
+      const maxV = Math.max(160, ...data.map((d) => Math.max(d.sys || 0, d.pulse || 0)));
+      const minV = 40;
+      const x = (i) => pad + (i / (data.length - 1)) * (W - pad * 2);
+      const y = (val) => H - pad - ((val - minV) / (maxV - minV)) * (H - pad * 2);
+      const line = (key, color) => {
+        const pts = data.map((d, i) => d[key] ? `${x(i).toFixed(1)},${y(d[key]).toFixed(1)}` : null).filter(Boolean);
+        if (pts.length < 2) return '';
+        return `<polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" points="${pts.join(' ')}" />` +
+               data.map((d, i) => d[key] ? `<circle cx="${x(i).toFixed(1)}" cy="${y(d[key]).toFixed(1)}" r="3.6" fill="${color}" />` : '').join('');
+      };
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-height:175px;display:block">
+          <line x1="${pad}" y1="${y(120)}" x2="${W-pad}" y2="${y(120)}" stroke="rgba(148,163,184,0.28)" stroke-dasharray="4 4"/>
+          <text x="4" y="${y(120)+4}" fill="#94a3b8" font-size="10">120</text>
+          <line x1="${pad}" y1="${y(80)}" x2="${W-pad}" y2="${y(80)}" stroke="rgba(148,163,184,0.28)" stroke-dasharray="4 4"/>
+          <text x="8" y="${y(80)+4}" fill="#94a3b8" font-size="10">80</text>
+          ${line('sys', '#f8fafc')}
+          ${line('dia', '#38bdf8')}
+          ${line('pulse', '#f87171')}
+        </svg>
+        <div style="display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:4px">
+          <span>⬜ Sys</span><span style="color:#38bdf8">● Dia</span><span style="color:#f87171">● Pulse</span>
+        </div>`;
+    }
+
+    function renderNorms() {
+      const q = ($('normSearch').value || '').trim().toLowerCase();
+      const rows = NORMS.filter((r) => !q || Object.values(r.p).some((v) => v.toLowerCase().includes(q)) || r.v.toLowerCase().includes(q));
+      $('normsBody').innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${r.p[state.lang]}</strong></td>
+          <td><code>${r.v}</code></td>
+          <td style="color:var(--muted)">${r.n[state.lang]}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== MEDICINE CABINET ====================
+    function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+    function renderMeds() {
+      const today = todayStr();
+      $('medDateBadge').textContent = today;
+      const box = $('medsList');
+      if (!state.meds.length) {
+        box.innerHTML = `<div class="card-sub">${t('noData')}</div>`;
+        return;
+      }
+      box.innerHTML = state.meds.map((m, idx) => {
+        const isTaken = m.takenDate === today;
+        let expBadge = '';
+        if (m.exp) {
+          const days = Math.ceil((new Date(m.exp) - new Date(today)) / 86400000);
+          if (days < 0) expBadge = `<span class="badge badge-danger">${t('expExpired')} (${m.exp})</span>`;
+          else if (days <= 30) expBadge = `<span class="badge badge-warn">${t('expSoon')} (${m.exp})</span>`;
+          else expBadge = `<span class="badge badge-ok">${t('expOk')} (${m.exp})</span>`;
+        }
+        return `<div class="med-item ${isTaken ? 'taken' : ''}">
+          <div>
+            <div style="font-weight:800;font-size:14px">${escapeHtml(m.name)}</div>
+            <div style="font-size:12px;color:var(--muted);margin:2px 0 5px">${escapeHtml(m.dose || '—')}</div>
+            ${expBadge}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button class="btn btn-sm ${isTaken ? 'btn-ok' : ''}" data-mtog="${idx}">${isTaken ? '✅ ' + t('taken') : '💊 ' + t('takeNow')}</button>
+            <button class="btn btn-sm btn-danger" data-mdel="${idx}">✕</button>
+          </div>
+        </div>`;
+      }).join('');
+      box.querySelectorAll('[data-mtog]').forEach((b) => {
+        b.onclick = () => {
+          const m = state.meds[+b.dataset.mtog];
+          m.takenDate = m.takenDate === today ? '' : today;
+          localStorage.setItem('vitalvk_meds', JSON.stringify(state.meds));
+          renderMeds();
+        };
+      });
+      box.querySelectorAll('[data-mdel]').forEach((b) => {
+        b.onclick = () => {
+          state.meds.splice(+b.dataset.mdel, 1);
+          localStorage.setItem('vitalvk_meds', JSON.stringify(state.meds));
+          renderMeds();
+        };
+      });
+    }
+
+    // ==================== FIRST AID & CPR METRONOME ====================
+    let cprTimer = null, audioCtx = null;
+    function toggleCpr() {
+      const btn = $('cprToggleBtn'), ring = $('cprRing');
+      if (cprTimer) {
+        clearInterval(cprTimer); cprTimer = null;
+        ring.classList.remove('beat');
+        btn.innerHTML = `▶️ <span>${t('cprStart')}</span>`;
+        return;
+      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const tick = () => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        ring.classList.add('beat');
+        setTimeout(() => ring.classList.remove('beat'), 120);
+      };
+      tick();
+      cprTimer = setInterval(tick, Math.round(60000 / 110));
+      btn.innerHTML = `⏹️ <span>${t('cprStop')}</span>`;
+    }
+
+    function renderFastAndGuides() {
+      $('fastList').innerHTML = (FAST_DATA[state.lang] || FAST_DATA.bg).map((x) => `<div>${x}</div>`).join('');
+      $('aidGuides').innerHTML = (AID_GUIDES[state.lang] || AID_GUIDES.bg).map((g) => `
+        <details class="aid">
+          <summary>${g.t}</summary>
+          <ol>${g.s.map((st) => `<li>${st}</li>`).join('')}</ol>
+        </details>
+      `).join('');
+    }
+
+    // ==================== ICE PASSPORT & PDF ====================
+    const ICE_FIELDS = ['iceName','iceDob','iceBlood','iceIns','iceAllergy','iceChronic','iceContact','iceMeds'];
+    function loadIce() {
+      ICE_FIELDS.forEach((f) => {
+        const key = f.replace('ice', '').toLowerCase();
+        $(f).value = state.ice[key] || '';
+        $(f).oninput = () => {
+          state.ice[key] = $(f).value;
+          localStorage.setItem('vitalvk_ice', JSON.stringify(state.ice));
+          renderDoctorCard();
+        };
+      });
+    }
+
+    function buildPdfSheet() {
+      const i = state.ice;
+      const now = new Date().toLocaleString();
+      const vitRows = state.vitals.slice(0, 8).map((v) =>
+        `<tr><td>${v.date}</td><td>${v.sys||'—'}/${v.dia||'—'}</td><td>${v.pulse||'—'}</td><td>${v.temp||'—'}</td><td>${v.gluc||'—'}</td><td>${v.spo2||'—'}</td></tr>`
+      ).join('') || `<tr><td colspan="6">${t('noData')}</td></tr>`;
+      const medRows = state.meds.map((m) => `<li><strong>${escapeHtml(m.name)}</strong> — ${escapeHtml(m.dose||'')} ${m.exp ? `(Exp: ${m.exp})` : ''}</li>`).join('') || `<li>${t('noData')}</li>`;
+      $('pdfSheet').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:8px">
+          <div>
+            <h2>VitalVK — Medical Summary / ICE Passport</h2>
+            <div style="font-size:11.5px;color:#475569">Generated: ${now}</div>
+          </div>
+          <div style="font-weight:900;font-size:18px;padding:4px 10px;border:2px solid #0f172a;border-radius:8px">VK</div>
+        </div>
+        <h3>1. Patient & ICE Information</h3>
+        <div class="p-grid">
+          <div><strong>Name:</strong> ${escapeHtml(i.name || '—')}</div>
+          <div><strong>DOB:</strong> ${escapeHtml(i.dob || '—')}</div>
+          <div><strong>Blood Type:</strong> ${escapeHtml(i.blood || '—')}</div>
+          <div><strong>Insurance / EHIC:</strong> ${escapeHtml(i.ins || '—')}</div>
+          <div><strong>Allergies:</strong> ${escapeHtml(i.allergy || 'None noted')}</div>
+          <div><strong>Chronic Conditions:</strong> ${escapeHtml(i.chronic || 'None noted')}</div>
+          <div><strong>Regular Meds:</strong> ${escapeHtml(i.meds || '—')}</div>
+          <div><strong>ICE Contact:</strong> ${escapeHtml(i.contact || '—')}</div>
+        </div>
+        <h3>2. Current Complaint (${state.cardLang.toUpperCase()} / ${state.lang.toUpperCase()})</h3>
+        <div style="font-size:12.5px;line-height:1.45">
+          <div><strong>${state.cardLang.toUpperCase()}:</strong> ${escapeHtml(buildCardText(state.cardLang))}</div>
+          ${state.cardLang !== state.lang ? `<div style="color:#475569;margin-top:4px"><strong>${state.lang.toUpperCase()}:</strong> ${escapeHtml(buildCardText(state.lang))}</div>` : ''}
+        </div>
+        <h3>3. Recent Vital Signs</h3>
+        <table>
+          <thead><tr><th>Date</th><th>BP (mmHg)</th><th>Pulse</th><th>Temp °C</th><th>Glucose</th><th>SpO₂ %</th></tr></thead>
+          <tbody>${vitRows}</tbody>
+        </table>
+        <h3>4. Medicine Cabinet</h3>
+        <ul style="margin:4px 0 0;padding-left:18px;font-size:12px">${medRows}</ul>
+        <div style="margin-top:14px;font-size:10px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:6px">
+          VitalVK Personal Health Summary — For informational use with a healthcare professional.
+        </div>`;
+    }
+
+    async function downloadPdf() {
+      const sheet = $('pdfSheet');
+      if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+        window.print(); return;
+      }
+      toast('PDF...');
+      try {
+        const canvas = await html2canvas(sheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth() - 16;
+        const imgH = (canvas.height * pageW) / canvas.width;
+        pdf.addImage(imgData, 'PNG', 8, 8, pageW, Math.min(imgH, 280));
+        pdf.save(`VitalVK-Report-${todayStr()}.pdf`);
+        toast('PDF ✓');
+      } catch (e) {
+        window.print();
+      }
+    }
+
+    async function downloadPng() {
+      if (typeof html2canvas === 'undefined') { window.print(); return; }
+      const canvas = await html2canvas($('pdfSheet'), { scale: 2, backgroundColor: '#ffffff' });
+      const a = document.createElement('a');
+      a.download = `VitalVK-Report-${todayStr()}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    // ==================== EVENT WIRING ====================
+    // Nav tabs
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    });
+
+    // Topbar language & theme
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.onclick = () => { state.lang = b.dataset.lang; applyLang(); };
+    });
+    $('themeBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); };
+
+    // Body map & translator controls
+    document.querySelectorAll('.body-zone, #skinPartChip').forEach((z) => {
+      z.onclick = () => { state.part = z.dataset.part; renderDoctorCard(); };
+    });
+    $('flipBodyBtn').onclick = () => {
+      state.bodySide = state.bodySide === 'front' ? 'back' : 'front';
+      $('bodySideLabel').textContent = state.bodySide === 'front' ? t('front') : t('back');
+    };
+    $('painRange').oninput = (e) => { state.pain = +e.target.value; renderDoctorCard(); };
+    $('durSelect').onchange = (e) => { state.dur = e.target.value; renderDoctorCard(); };
+    $('cardLangSelect').onchange = (e) => {
+      state.cardLang = e.target.value;
+      localStorage.setItem('vitalvk_card_lang', state.cardLang);
+      renderDoctorCard();
+      renderPhrases();
+    };
+    $('speakCardBtn').onclick = () => speakText(buildCardText(state.cardLang), state.cardLang);
+    $('copyCardBtn').onclick = () => { navigator.clipboard?.writeText(buildCardText(state.cardLang)); toast(t('copied')); };
+    $('fullscreenCardBtn').onclick = () => {
+      $('fsText').textContent = buildCardText(state.cardLang);
+      $('fsIceInfo').textContent = [state.ice.name, state.ice.blood ? `Blood: ${state.ice.blood}` : '', state.ice.allergy ? `Allergy: ${state.ice.allergy}` : ''].filter(Boolean).join(' • ');
+      $('fsOverlay').classList.add('open');
+    };
+    $('closeFsBtn').onclick = () => $('fsOverlay').classList.remove('open');
+    $('fsSpeakBtn').onclick = () => speakText(buildCardText(state.cardLang), state.cardLang);
+
+    // AI Free Medical Translator
+    $('aiTrBtn').onclick = async () => {
+      const txt = $('aiTrInput').value.trim();
+      if (!txt) return;
+      const out = $('aiTrOut');
+      out.style.display = 'block';
+      out.textContent = '⏳ ...';
+      const targetName = { cz:'Czech', de:'German', en:'English', bg:'Bulgarian' }[state.cardLang];
+      const prompt = `Translate this medical statement accurately and politely for a doctor or pharmacist into ${targetName}.
+Provide:
+1) Exact natural ${targetName} translation (ready to show/read aloud)
+2) Short phonetic pronunciation tip in Cyrillic/Latin
+3) 1-2 helpful follow-up words the doctor might ask.
+Text: "${txt}"`;
+      try {
+        const res = await callGemini(prompt);
+        state.lastAiTranslation = res;
+        out.textContent = res;
+        $('aiTrSpeakBtn').style.display = 'inline-flex';
+      } catch (e) {
+        out.textContent = `⚠️ ${e.message}`;
+      }
+    };
+    $('aiTrSpeakBtn').onclick = () => {
+      const firstLine = state.lastAiTranslation.split('\n').find((l) => l.trim().length > 6) || state.lastAiTranslation;
+      speakText(firstLine.replace(/[*#123.)]/g, ''), state.cardLang);
+    };
+
+    // AI Chat
+    $('sendChatBtn').onclick = () => sendAiMessage();
+    $('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAiMessage(); });
+    $('clearChatBtn').onclick = () => { state.chat = []; localStorage.removeItem('vitalvk_chat'); renderChat(); };
+
+    // Vitals
+    ['inSys','inDia','inPulse','inTemp','inGluc','inSpo2'].forEach((id) => { $(id).oninput = updateLiveEval; });
+    $('saveVitalBtn').onclick = () => {
+      const rec = {
+        date: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }),
+        sys: +$('inSys').value || null,
+        dia: +$('inDia').value || null,
+        pulse: +$('inPulse').value || null,
+        temp: +$('inTemp').value || null,
+        gluc: +$('inGluc').value || null,
+        spo2: +$('inSpo2').value || null
+      };
+      if (!rec.sys && !rec.pulse && !rec.temp && !rec.gluc && !rec.spo2) return;
+      state.vitals.unshift(rec);
+      localStorage.setItem('vitalvk_vitals', JSON.stringify(state.vitals.slice(0, 60)));
+      ['inSys','inDia','inPulse','inTemp','inGluc','inSpo2'].forEach((id) => $(id).value = '');
+      $('liveEvalBox').innerHTML = '';
+      renderVitalsHistory();
+      toast(t('saved'));
+    };
+    $('clearVitalsBtn').onclick = () => {
+      if (!state.vitals.length) return;
+      state.vitals = [];
+      localStorage.setItem('vitalvk_vitals', '[]');
+      renderVitalsHistory();
+    };
+    $('normSearch').oninput = renderNorms;
+    $('aiAnalyzeVitalsBtn').onclick = () => {
+      document.querySelector('[data-tab="ai"]').click();
+      sendAiMessage(t('quickAi')[0]);
+    };
+
+    // Meds
+    $('addMedBtn').onclick = () => {
+      const name = $('medName').value.trim();
+      if (!name) return;
+      state.meds.push({ name, dose: $('medDose').value.trim(), exp: $('medExp').value, takenDate: '' });
+      localStorage.setItem('vitalvk_meds', JSON.stringify(state.meds));
+      $('medName').value = ''; $('medDose').value = ''; $('medExp').value = '';
+      renderMeds();
+      toast(t('saved'));
+    };
+
+    // First Aid & Calculators
+    $('cprToggleBtn').onclick = toggleCpr;
+    $('calcBmiBtn').onclick = () => {
+      const h = +$('cHeight').value / 100, w = +$('cWeight').value;
+      if (!h || !w) return;
+      const bmi = (w / (h * h)).toFixed(1);
+      const water = (w * 0.033).toFixed(2);
+      const idealLow = Math.round(18.5 * h * h), idealHigh = Math.round(24.9 * h * h);
+      $('bmiOut').innerHTML = `<strong>BMI: ${bmi}</strong> (${idealLow}–${idealHigh} kg)<br/>💧 ~<strong>${water} L</strong> / day`;
+    };
+    $('calcHrBtn').onclick = () => {
+      const age = +$('cAge').value, tc = +$('cTemp').value;
+      let out = [];
+      if (age > 5 && age < 110) {
+        const maxHr = 220 - age;
+        out.push(`❤️ Max HR: <strong>${maxHr}</strong> | Fat burn: <strong>${Math.round(maxHr*0.6)}–${Math.round(maxHr*0.7)}</strong> | Cardio: <strong>${Math.round(maxHr*0.7)}–${Math.round(maxHr*0.85)}</strong>`);
+      }
+      if (tc) out.push(`🌡️ ${tc}°C = <strong>${(tc * 9/5 + 32).toFixed(1)}°F</strong>`);
+      $('hrOut').innerHTML = out.join('<br/>');
+    };
+
+    // Settings Modal
+    const openSettings = () => {
+      $('apiKeyInput').value = state.apiKey;
+      $('modelSelect').value = state.model;
+      $('apiTestResult').textContent = '';
+      $('settingsModal').classList.add('open');
+    };
+    $('settingsBtn').onclick = openSettings;
+    $('openAiSettingsBtn').onclick = openSettings;
+    $('closeSettingsBtn').onclick = () => $('settingsModal').classList.remove('open');
+    $('saveApiBtn').onclick = async () => {
+      state.apiKey = $('apiKeyInput').value.trim();
+      state.model = $('modelSelect').value;
+      localStorage.setItem('vitalvk_api_key', state.apiKey);
+      localStorage.setItem('vitalvk_model', state.model);
+      renderAiStatus();
+      if (!state.apiKey) { $('apiTestResult').innerHTML = `<span class="badge badge-warn">${t('aiOffline')}</span>`; return; }
+      $('apiTestResult').textContent = '⏳ Testing Gemini API...';
+      try {
+        const reply = await callGemini('Reply with OK only.');
+        $('apiTestResult').innerHTML = `<span class="badge badge-ok">✓ Connected (${escapeHtml(reply.slice(0, 24))})</span>`;
+        toast('Gemini AI ✓');
+      } catch (e) {
+        $('apiTestResult').innerHTML = `<span class="badge badge-danger">✕ ${escapeHtml(e.message)}</span>`;
+      }
+    };
+    $('removeApiBtn').onclick = () => {
+      state.apiKey = '';
+      localStorage.removeItem('vitalvk_api_key');
+      $('apiKeyInput').value = '';
+      renderAiStatus();
+      $('apiTestResult').innerHTML = `<span class="badge badge-warn">${t('aiOffline')}</span>`;
+    };
+
+    // PDF Modal
+    $('openPdfModalBtn').onclick = () => { buildPdfSheet(); $('pdfModal').classList.add('open'); };
+    $('closePdfBtn').onclick = () => $('pdfModal').classList.remove('open');
+    $('downloadPdfBtn').onclick = downloadPdf;
+    $('downloadPngBtn').onclick = downloadPng;
+    $('printPdfBtn').onclick = () => window.print();
+
+    // JSON Backup
+    $('exportJsonBtn').onclick = () => {
+      const dump = { vitals: state.vitals, meds: state.meds, ice: state.ice, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `VitalVK-Backup-${todayStr()}.json`;
+      a.click();
+    };
+    $('importJsonInput').onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (Array.isArray(d.vitals)) state.vitals = d.vitals;
+          if (Array.isArray(d.meds)) state.meds = d.meds;
+          if (d.ice && typeof d.ice === 'object') state.ice = d.ice;
+          localStorage.setItem('vitalvk_vitals', JSON.stringify(state.vitals));
+          localStorage.setItem('vitalvk_meds', JSON.stringify(state.meds));
+          localStorage.setItem('vitalvk_ice', JSON.stringify(state.ice));
+          loadIce(); renderVitalsHistory(); renderMeds(); renderDoctorCard();
+          toast(t('saved'));
+        } catch { toast('Invalid JSON'); }
+      };
+      r.readAsText(f);
+    };
+
+    // PWA Install & Service Worker
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      $('installPwaBtn').style.display = 'inline-flex';
+    });
+    $('installPwaBtn').onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      $('installPwaBtn').style.display = 'none';
+    };
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Close modals on backdrop click
+    [$('settingsModal'), $('pdfModal')].forEach((m) => {
+      m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
+    });
+
+    // INIT
+    applyTheme();
+    loadIce();
+    applyLang();
+    renderChat();
+  })();
+  </script>
+</body>
+</html>
