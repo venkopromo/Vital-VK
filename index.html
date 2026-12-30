@@ -362,6 +362,197 @@
       #pdfSheet, #pdfSheet * { visibility: visible; }
       #pdfSheet { position: fixed; inset: 0; margin: 0; padding: 18px; border-radius: 0; }
     }
+
+    /* ==================== GEMINI 3 MULTI-AGENT UI ==================== */
+    .ai-pill-g3 {
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+      color: #090e1a;
+      font-weight: 900;
+      box-shadow: 0 0 12px rgba(129, 140, 248, 0.45);
+    }
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px) {
+      .agents-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .agent-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 10px 11px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: transform .14s, border-color .15s, box-shadow .15s, background .15s;
+    }
+    .agent-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .agent-card.active {
+      border-color: #818cf8;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.14));
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.45), 0 8px 20px rgba(56, 189, 248, 0.12);
+    }
+    .agent-card.council-card.active {
+      border-color: #c084fc;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(192, 132, 252, 0.18));
+      box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.5), 0 8px 24px rgba(192, 132, 252, 0.18);
+    }
+    .agent-head { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 6px; }
+    .agent-ico { font-size: 18px; line-height: 1; }
+    .agent-tier {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 999px;
+      background: rgba(129, 140, 248, 0.2); color: #a5b4fc;
+    }
+    [data-theme="light"] .agent-tier { color: #4338ca; background: rgba(99, 102, 241, 0.14); }
+    .agent-card.council-card .agent-tier {
+      background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(192,132,252,0.32));
+      color: #e9d5ff;
+    }
+    [data-theme="light"] .agent-card.council-card .agent-tier { color: #6b21a8; }
+    .agent-name { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+    .agent-desc { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+
+    /* Context Telemetry Pills */
+    .ctx-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-bottom: 10px; padding: 7px 10px; border-radius: 11px;
+      background: var(--card-2); border: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .ctx-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); font-weight: 700; font-size: 10.5px;
+    }
+    .ctx-pill.live { color: var(--text); border-color: rgba(56, 189, 248, 0.45); }
+
+    /* Live Multi-Agent Pipeline Tracker */
+    .pipeline-box {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.72));
+      border: 1px solid rgba(129, 140, 248, 0.45);
+    }
+    [data-theme="light"] .pipeline-box {
+      background: linear-gradient(135deg, #eef2ff, #f0f9ff);
+    }
+    .pipeline-box.show { display: block; animation: fadeIn .2s ease; }
+    .pipeline-title {
+      font-size: 11.5px; font-weight: 800; color: #38bdf8;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 7px;
+    }
+    [data-theme="light"] .pipeline-title { color: #1d4ed8; }
+    .pipeline-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+    .p-step {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    }
+    .p-step.running {
+      border-color: #38bdf8; color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+      animation: pulseGlow 1.1s infinite ease-in-out;
+    }
+    .p-step.done { border-color: rgba(34, 197, 94, 0.55); color: #4ade80; }
+    [data-theme="light"] .p-step.done { color: #15803d; }
+    .p-step.err { border-color: rgba(239, 68, 68, 0.55); color: #f87171; }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Enhanced Rich Chat Bubbles */
+    .chat-box { max-height: 460px; }
+    .msg { white-space: normal; }
+    .msg.user { white-space: pre-wrap; }
+    .msg.ai { max-width: 96%; width: 100%; }
+    .msg-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 11px; font-weight: 800; color: var(--muted);
+      padding-bottom: 6px; margin-bottom: 7px; border-bottom: 1px solid var(--border);
+    }
+    .msg-agent-tag { display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
+    .msg-model-tag {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: #38bdf8;
+    }
+    [data-theme="light"] .msg-model-tag { color: #0369a1; }
+    .msg-body { font-size: 13.5px; line-height: 1.55; }
+    .msg-body h3, .msg-body h4 { margin: 10px 0 4px; font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .msg-body h3:first-child, .msg-body h4:first-child { margin-top: 0; }
+    .msg-body p { margin: 5px 0; }
+    .msg-body ul, .msg-body ol { margin: 5px 0 7px; padding-left: 19px; }
+    .msg-body li { margin-bottom: 3px; }
+    .msg-body code {
+      background: var(--card-2); border: 1px solid var(--border);
+      padding: 1px 5px; border-radius: 6px; font-size: 12px;
+    }
+    .msg-img-thumb {
+      max-width: 180px; max-height: 140px; border-radius: 10px;
+      border: 1px solid var(--border-strong); margin-bottom: 6px; display: block;
+    }
+    /* Collapsible Specialist Dossiers inside Council Message */
+    details.council-reports {
+      margin-top: 10px; border-radius: 11px;
+      background: var(--card-2); border: 1px solid var(--border); padding: 8px 10px;
+    }
+    details.council-reports summary {
+      font-size: 12px; font-weight: 800; cursor: pointer; color: #38bdf8;
+      list-style: none; display: flex; align-items: center; gap: 6px;
+    }
+    [data-theme="light"] details.council-reports summary { color: #1d4ed8; }
+    .sub-report {
+      margin-top: 8px; padding: 9px 10px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border); font-size: 12.5px;
+    }
+    .sub-report-head {
+      font-weight: 800; font-size: 12px; margin-bottom: 5px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* Multimodal Attachment Preview */
+    .attach-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 7px 10px; border-radius: 11px; margin-bottom: 8px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 12px;
+    }
+    .attach-bar.show { display: flex; }
+    .attach-bar img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-strong); }
+
+    /* Chat Composer Row */
+    .composer-row { display: flex; gap: 7px; align-items: center; }
+    .composer-row input[type="text"] { flex: 1; min-width: 0; }
+
+    /* Settings Toggle Switch */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; border-radius: 11px; background: var(--card-2);
+      border: 1px solid var(--border); margin-bottom: 8px; font-size: 12.5px;
+    }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #38bdf8; cursor: pointer; flex-shrink: 0; }
+    .key-wrap { display: flex; gap: 6px; align-items: center; }
+    .key-wrap input { flex: 1; }
+    .btn-council {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #090e1a; border-color: transparent; font-weight: 800;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+    }
+
   </style>
 </head>
 <body>
@@ -370,7 +561,7 @@
     <div class="brand">
       <img src="./icon-192.png" alt="VitalVK" class="brand-logo" />
       <div style="min-width:0">
-        <div class="brand-title">VitalVK <span class="ai-pill">AI</span></div>
+        <div class="brand-title">VitalVK <span class="ai-pill ai-pill-g3">AI • G3</span></div>
         <div class="brand-sub" data-i18n="appSub">Медицински преводач, стойности и помощник</div>
       </div>
     </div>
@@ -470,6 +661,7 @@
             <button class="btn btn-primary btn-sm" id="speakCardBtn">🔊 <span data-i18n="speakBtn">Прочети на глас</span></button>
             <button class="btn btn-sm" id="fullscreenCardBtn">📱 <span data-i18n="fullBtn">Цял екран</span></button>
             <button class="btn btn-sm" id="copyCardBtn">📋 <span data-i18n="copyBtn">Копирай</span></button>
+            <button class="btn btn-council btn-sm" id="sendCardToCouncilBtn">🧠 <span data-i18n="cardToCouncilBtn">Анализ от Консилиум</span></button>
           </div>
         </div>
       </div>
@@ -499,29 +691,62 @@
       </div>
     </section>
 
-    <!-- ================= TAB 2: AI ASSISTANT ================= -->
+    <!-- ================= TAB 2: AI MULTI-AGENT HUB (GEMINI 3) ================= -->
     <section class="tab-panel" id="tab-ai">
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">🤖 VitalVK AI</h2>
-            <p class="card-sub" data-i18n="aiSub">Личен интелигентен помощник с Google Gemini</p>
+            <h2 class="card-title">🧠 VitalVK Agents <span class="ai-pill ai-pill-g3">Gemini 3</span></h2>
+            <p class="card-sub" data-i18n="aiSub">Елитни медицински AI агенти и Мулти-агент Консилиум с Gemini 3</p>
           </div>
           <button class="btn btn-sm" id="openAiSettingsBtn">🔑 <span data-i18n="apiKeyBtn">API ключ</span></button>
         </div>
 
         <div class="ai-status-bar">
           <span id="aiStatusText"></span>
-          <button class="btn btn-sm" id="clearChatBtn">🗑️ <span data-i18n="clearBtn">Изчисти</span></button>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" id="clearChatBtn">🗑️ <span data-i18n="clearBtn">Изчисти</span></button>
+          </div>
         </div>
 
+        <!-- 6 Specialized High-Level Agents -->
+        <div class="agents-grid" id="agentsGrid"></div>
+
+        <!-- Live Health Context Telemetry -->
+        <div class="ctx-bar" id="agentContextBar"></div>
+
+        <!-- Live Multi-Agent Pipeline Visualizer -->
+        <div class="pipeline-box" id="pipelineBox">
+          <div class="pipeline-title">
+            <span id="pipelineTitleText">⚡ Multi-Agent Pipeline</span>
+            <span id="pipelineTimer" style="font-size:11px;color:var(--muted)">0.0s</span>
+          </div>
+          <div class="pipeline-steps" id="pipelineSteps"></div>
+        </div>
+
+        <!-- Dynamic Agent Quick Prompts -->
         <div class="chips" style="margin-bottom:10px" id="aiQuickChips"></div>
 
+        <!-- Chat Thread -->
         <div class="chat-box" id="chatBox"></div>
 
-        <div style="display:flex;gap:8px">
-          <input type="text" id="chatInput" data-i18n-placeholder="chatPh" placeholder="Попитай VitalVK AI (симптоми, норми, аптека, въпроси за лекар)..." />
-          <button class="btn btn-primary" id="sendChatBtn">➤</button>
+        <!-- Multimodal Image Preview (Lab results / Rx / Meds box) -->
+        <div class="attach-bar" id="attachPreviewBar">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0">
+            <img id="attachThumb" alt="attachment" />
+            <div style="min-width:0">
+              <div style="font-weight:800;font-size:12px" id="attachName">image.jpg</div>
+              <div style="font-size:11px;color:var(--muted)" data-i18n="imgReadyHint">Готово за Gemini 3 Vision анализ</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-danger" id="removeAttachBtn">✕</button>
+        </div>
+
+        <div class="composer-row">
+          <label class="btn btn-sm" for="chatImageInput" id="attachImgBtn" title="Scan Lab / Prescription / Medicine">📷</label>
+          <input type="file" id="chatImageInput" accept="image/*" style="display:none" />
+          <input type="text" id="chatInput" data-i18n-placeholder="chatPh" placeholder="Опиши симптоми, качи снимка на изследвания или попитай агентите..." />
+          <button class="btn btn-council" id="sendChatBtn">➤</button>
         </div>
         <div class="disclaimer" data-i18n="disclaimer">
           VitalVK AI предоставя само информационна помощ и не поставя диагнози. При спешни състояния звънни на 112.
@@ -642,9 +867,12 @@
       </div>
 
       <div class="card">
-        <div class="card-header">
+        <div class="card-header" style="flex-wrap:wrap">
           <h3 class="card-title">✅ <span data-i18n="medListTitle">Моите лекарства днес</span></h3>
-          <span class="badge badge-info" id="medDateBadge"></span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="badge badge-info" id="medDateBadge"></span>
+            <button class="btn btn-council btn-sm" id="aiCheckMedsBtn">💊 <span data-i18n="aiMedsBtn">AI Взаимодействия</span></button>
+          </div>
         </div>
         <div id="medsList"></div>
       </div>
@@ -739,7 +967,10 @@
             <h2 class="card-title">🪪 <span data-i18n="iceTitle">Спешен медицински паспорт (ICE)</span></h2>
             <p class="card-sub" data-i18n="iceSub">Запазва се автоматично локално на устройството</p>
           </div>
-          <button class="btn btn-primary btn-sm" id="openPdfModalBtn">📄 <span data-i18n="pdfBtn">PDF Отчет</span></button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-council btn-sm" id="aiVisitPrepBtn">📋 <span data-i18n="aiVisitBtn">AI За лекар</span></button>
+            <button class="btn btn-primary btn-sm" id="openPdfModalBtn">📄 <span data-i18n="pdfBtn">PDF Отчет</span></button>
+          </div>
         </div>
 
         <div class="grid-2 grid-2-sm1">
@@ -804,37 +1035,71 @@
   <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="translator"><span class="ico">🩺</span><span data-i18n="navTr">Преводач</span></button>
-    <button class="nav-btn" data-tab="ai"><span class="ico">🤖</span><span>AI</span></button>
+    <button class="nav-btn" data-tab="ai"><span class="ico">🧠</span><span data-i18n="navAi">Агенти</span></button>
     <button class="nav-btn" data-tab="vitals"><span class="ico">❤️</span><span data-i18n="navVit">Стойности</span></button>
     <button class="nav-btn" data-tab="meds"><span class="ico">💊</span><span data-i18n="navMeds">Аптечка</span></button>
     <button class="nav-btn" data-tab="aid"><span class="ico">🚑</span><span data-i18n="navAid">Помощ</span></button>
     <button class="nav-btn" data-tab="ice"><span class="ico">🪪</span><span data-i18n="navIce">Паспорт</span></button>
   </nav>
 
-  <!-- SETTINGS & GEMINI AI MODAL -->
+  <!-- SETTINGS & GEMINI 3 AI MODAL -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="card-header">
-        <h3 class="card-title">⚙️ <span data-i18n="setTitle">Настройки на VitalVK AI (GitHub Pages)</span></h3>
+        <h3 class="card-title">⚙️ <span data-i18n="setTitle">Gemini 3 API & Агенти</span></h3>
         <button class="btn btn-sm" id="closeSettingsBtn">✕</button>
       </div>
       <p class="card-sub" style="margin-bottom:12px" data-i18n="setDesc">
-        За да работи ИИ в GitHub Pages, постави своя безплатен Google Gemini API ключ. Пази се единствено в браузъра ти (localStorage).
+        Въведи своя Google Gemini API ключ от AI Studio. Пази се само локално в браузъра ти (localStorage) и захранва всички Gemini 3 агенти директно от GitHub Pages.
       </p>
+
       <div style="margin-bottom:10px">
-        <label class="field-label">Google Gemini API Key</label>
-        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+        <label class="field-label">Google Gemini 3 API Key</label>
+        <div class="key-wrap">
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+          <button class="btn btn-sm" id="toggleKeyVisBtn" type="button" title="Show/Hide">👁️</button>
+        </div>
       </div>
-      <div style="margin-bottom:12px">
-        <label class="field-label" data-i18n="modelLbl">Gemini Модел</label>
-        <select id="modelSelect">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Бърз / Препоръчан)</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro (По-задълбочен)</option>
-          <option value="gemini-2.0-flash">gemini-2.0-flash (Алтернативен)</option>
-        </select>
+
+      <div class="grid-2 grid-2-sm1" style="margin-bottom:10px">
+        <div>
+          <label class="field-label" data-i18n="modelLbl">Gemini 3 Модел</label>
+          <select id="modelSelect">
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Gemini 3 Flash — Препоръчан)</option>
+            <option value="gemini-3-pro-preview">gemini-3-pro-preview (Gemini 3 Pro — Елитен анализ)</option>
+            <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Gemini 3.1 Pro — Флагман)</option>
+            <option value="gemini-3.1-flash-lite-preview">gemini-3.1-flash-lite-preview (Gemini 3.1 Flash-Lite)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Резервен стабилен)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Резервен Pro)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" data-i18n="thinkLbl">Дълбочина на мислене (Gemini 3)</label>
+          <select id="thinkingSelect">
+            <option value="low">Low — Бърз отговор</option>
+            <option value="medium" selected>Medium — Балансиран (Препоръчан)</option>
+            <option value="high">High — Максимална клинична логика</option>
+          </select>
+        </div>
       </div>
+
+      <div style="margin-bottom:10px">
+        <label class="field-label" data-i18n="customModelLbl">По избор: точен Model ID (ако желаеш друг модел)</label>
+        <input type="text" id="customModelInput" placeholder="Напр. gemini-3-flash или остави празно..." autocomplete="off" />
+      </div>
+
+      <label class="toggle-row">
+        <span data-i18n="autoFallbackLbl">⚡ Авто-резервен модел при лимит/404 (смарт превключване)</span>
+        <input type="checkbox" id="autoFallbackToggle" checked />
+      </label>
+      <label class="toggle-row" style="margin-bottom:12px">
+        <span data-i18n="shareCtxLbl">🔗 Споделяй моите стойности, аптечка и ICE с агентите</span>
+        <input type="checkbox" id="shareContextToggle" checked />
+      </label>
+
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-        <button class="btn btn-primary" id="saveApiBtn">💾 <span data-i18n="saveTestBtn">Запази и тествай</span></button>
+        <button class="btn btn-council" id="saveApiBtn">💾 <span data-i18n="saveTestBtn">Запази и тествай Gemini 3</span></button>
+        <button class="btn" id="discoverModelsBtn">🔎 <span data-i18n="discoverBtn">Открий модели</span></button>
         <button class="btn btn-danger" id="removeApiBtn">🗑️ <span data-i18n="removeKeyBtn">Изтрий ключ</span></button>
         <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="btn">🔗 Google AI Studio</a>
       </div>
@@ -917,11 +1182,36 @@
         setDesc: 'За да работи ИИ в GitHub Pages, постави своя безплатен Google Gemini API ключ. Пази се единствено в браузъра ти (localStorage).',
         modelLbl: 'Gemini Модел', saveTestBtn: 'Запази и тествай', removeKeyBtn: 'Изтрий ключ',
         pdfModalTitle: 'Преглед на медицински отчет', dlPdf: 'Изтегли PDF', dlPng: 'Запази PNG', printBtn: 'Печат',
-        aiConnected: '🟢 Gemini AI е активен', aiOffline: '🟡 Няма въведен API ключ (Офлайн режим)',
+        aiConnected: '🟢 Gemini 3 активен', aiOffline: '🟡 Няма въведен API ключ (Офлайн режим)',
         copied: 'Копирано!', saved: 'Запазено!', noData: 'Все още няма записи.',
         expExpired: 'ИЗТЕКЪЛ', expSoon: 'Изтича скоро', expOk: 'Годно',
         normOk: 'В норма', normWarn: 'Гранично', normHigh: 'Високо', normLow: 'Ниско',
-        quickAi: ['Анализирай моите стойности', 'Какво да кажа в чешка аптека?', 'Подготви въпроси за лекар', 'Как да разчета CRP и левкоцити?']
+        quickAi: ['Анализирай моите стойности', 'Какво да кажа в чешка аптека?', 'Подготви въпроси за лекар', 'Как да разчета CRP и левкоцити?'],
+        navAi: 'Агенти',
+        cardToCouncilBtn: 'Анализ от Консилиум',
+        aiMedsBtn: 'AI Взаимодействия',
+        aiVisitBtn: 'AI За лекар',
+        imgReadyHint: 'Готово за Gemini 3 Vision анализ',
+        thinkLbl: 'Дълбочина на мислене (Gemini 3)',
+        customModelLbl: 'По избор: точен Model ID (остави празно за избрания горе)',
+        autoFallbackLbl: '⚡ Авто-резервен модел при лимит/404 (смарт превключване)',
+        shareCtxLbl: '🔗 Споделяй моите стойности, аптечка и ICE с агентите',
+        discoverBtn: 'Открий модели',
+        ctxLabel: 'Жив контекст:',
+        ctxOff: 'Контекстът е изключен в настройките',
+        viewSubReports: '🔬 Виж докладите на отделните специалисти',
+        councilRunning: '⚡ Консилиум на Gemini 3 агентите работи...',
+        agentWorking: '⚡ Агентът анализира с Gemini 3...',
+        stageRouter: '🧭 Маршрутизатор',
+        stageSynth: '🧠 Главен координатор & Одит',
+        quickByAgent: {
+          council: ['Направи пълен консилиум по моите данни и симптоми', 'Боли ме глава и гърло от вчера — какво да направя и кажа в чешка аптека?', 'Провери стойностите и аптечката ми за рискове'],
+          triage: ['Оцени спешността на текущите ми симптоми от картата', 'Имам температура 38.4°C и втрисане — кога е за спешно?', 'Болка в кръста след тежко вдигане — червени флагове?'],
+          vitals: ['Анализирай тренда на моите записани стойности', 'Разчети качената снимка на кръвни изследвания', 'Как да разчета CRP, левкоцити и хемоглобин?'],
+          pharma: ['Провери домашната ми аптечка за взаимодействия и срокове', 'Какви са чешките аналози на Парацетамол, Нурофен и Но-Шпа?', 'Обясни лекарството от качената снимка'],
+          interpreter: ['Преведи текущите ми симптоми за чешки лекар с произношение', 'Как да поискам в чешка аптека нещо за гърло и кашлица?', 'Полезни въпроси, които чешкият лекар може да ми зададе'],
+          visit: ['Изготви двуезично резюме за предстоящ лекарски преглед', 'Напиши топ 5 въпроса, които да задам на лекаря си', 'Подготви лист с алергии и лекарства за спешен кабинет']
+        },
       },
       cz: {
         appSub: 'Lékařský překladač, hodnoty a asistent',
@@ -961,11 +1251,36 @@
         setDesc: 'Pro fungování AI vložte svůj bezplatný Google Gemini API klíč. Ukládá se pouze v prohlížeči.',
         modelLbl: 'Model Gemini', saveTestBtn: 'Uložit a otestovat', removeKeyBtn: 'Smazat klíč',
         pdfModalTitle: 'Náhled lékařské zprávy', dlPdf: 'Stáhnout PDF', dlPng: 'Uložit PNG', printBtn: 'Tisk',
-        aiConnected: '🟢 Gemini AI je aktivní', aiOffline: '🟡 Chybí API klíč (Offline režim)',
+        aiConnected: '🟢 Gemini 3 aktivní', aiOffline: '🟡 Chybí API klíč (Offline režim)',
         copied: 'Zkopírováno!', saved: 'Uloženo!', noData: 'Zatím žádné záznamy.',
         expExpired: 'PROŠLÉ', expSoon: 'Brzy vyprší', expOk: 'V pořádku',
         normOk: 'V normě', normWarn: 'Hraniční', normHigh: 'Vysoké', normLow: 'Nízké',
-        quickAi: ['Analyzuj moje hodnoty', 'Co říct v české lékárně?', 'Připrav otázky pro lékaře', 'Co znamená CRP a leukocyty?']
+        quickAi: ['Analyzuj moje hodnoty', 'Co říct v české lékárně?', 'Připrav otázky pro lékaře', 'Co znamená CRP a leukocyty?'],
+        navAi: 'Agenti',
+        cardToCouncilBtn: 'Analýza Konzilia',
+        aiMedsBtn: 'AI Interakce',
+        aiVisitBtn: 'AI Pro lékaře',
+        imgReadyHint: 'Připraveno pro analýzu Gemini 3 Vision',
+        thinkLbl: 'Hloubka uvažování (Gemini 3)',
+        customModelLbl: 'Volitelné: přesné Model ID (nechte prázdné pro výběr výše)',
+        autoFallbackLbl: '⚡ Automatický záložní model při limitu/404',
+        shareCtxLbl: '🔗 Sdílet moje hodnoty, lékárničku a ICE s agenty',
+        discoverBtn: 'Najít modely',
+        ctxLabel: 'Živý kontext:',
+        ctxOff: 'Sdílení kontextu je vypnuto v nastavení',
+        viewSubReports: '🔬 Zobrazit zprávy jednotlivých specialistů',
+        councilRunning: '⚡ Konzilium agentů Gemini 3 pracuje...',
+        agentWorking: '⚡ Agent analyzuje s Gemini 3...',
+        stageRouter: '🧭 Směrovač',
+        stageSynth: '🧠 Hlavní koordinátor & Audit',
+        quickByAgent: {
+          council: ['Proveď kompletní konzilium podle mých dat a příznaků', 'Od včera mě bolí hlava a v krku — co dělat a říct v lékárně?', 'Zkontroluj moje hodnoty a lékárničku na rizika'],
+          triage: ['Vyhodnoť naléhavost mých aktuálních příznaků z mapy', 'Mám teplotu 38,4 °C a zimnici — kdy jet na pohotovost?', 'Bolest zad po zvedání břemen — varovné příznaky?'],
+          vitals: ['Analyzuj trend mých uložených hodnot', 'Vysvětli nahranou fotku krevních výsledků', 'Co znamená zvýšené CRP a leukocyty?'],
+          pharma: ['Zkontroluj moji lékárničku na interakce a expiraci', 'Jaké jsou české ekvivalenty běžných léků na bolest?', 'Vysvětli lék z nahrané fotografie'],
+          interpreter: ['Přelož moje aktuální příznaky pro lékaře s výslovností', 'Jak v lékárně požádat o něco na kašel a bolest v krku?', 'Jaké otázky mi lékař pravděpodobně položí?'],
+          visit: ['Připrav dvojjazyčné shrnutí pro návštěvu lékaře', 'Napiš 5 nejdůležitějších otázek pro mého lékaře', 'Připrav přehled alergií a léků pro pohotovost']
+        },
       },
       en: {
         appSub: 'Medical translator, vitals & AI helper',
@@ -1005,11 +1320,36 @@
         setDesc: 'Paste your free Google Gemini API key to enable AI on GitHub Pages. Stored strictly in your browser (localStorage).',
         modelLbl: 'Gemini Model', saveTestBtn: 'Save & Test', removeKeyBtn: 'Remove Key',
         pdfModalTitle: 'Medical Report Preview', dlPdf: 'Download PDF', dlPng: 'Save PNG', printBtn: 'Print',
-        aiConnected: '🟢 Gemini AI Connected', aiOffline: '🟡 No API Key (Offline Mode)',
+        aiConnected: '🟢 Gemini 3 Connected', aiOffline: '🟡 No API Key (Offline Mode)',
         copied: 'Copied!', saved: 'Saved!', noData: 'No records yet.',
         expExpired: 'EXPIRED', expSoon: 'Expiring soon', expOk: 'Valid',
         normOk: 'Normal', normWarn: 'Borderline', normHigh: 'High', normLow: 'Low',
-        quickAi: ['Analyze my logged vitals', 'How to explain at a Czech pharmacy?', 'Prepare questions for my doctor', 'Explain CRP & white blood cells']
+        quickAi: ['Analyze my logged vitals', 'How to explain at a Czech pharmacy?', 'Prepare questions for my doctor', 'Explain CRP & white blood cells'],
+        navAi: 'Agents',
+        cardToCouncilBtn: 'Council Analysis',
+        aiMedsBtn: 'AI Interactions',
+        aiVisitBtn: 'AI Doctor Brief',
+        imgReadyHint: 'Ready for Gemini 3 Vision analysis',
+        thinkLbl: 'Thinking Depth (Gemini 3)',
+        customModelLbl: 'Optional: exact custom Model ID (leave blank to use selection)',
+        autoFallbackLbl: '⚡ Auto-fallback model on 404/quota limit',
+        shareCtxLbl: '🔗 Share my logged vitals, meds & ICE with agents',
+        discoverBtn: 'Discover Models',
+        ctxLabel: 'Live context:',
+        ctxOff: 'Context sharing is turned off in Settings',
+        viewSubReports: '🔬 View individual specialist reports',
+        councilRunning: '⚡ Gemini 3 Multi-Agent Council running...',
+        agentWorking: '⚡ Agent reasoning with Gemini 3...',
+        stageRouter: '🧭 Router',
+        stageSynth: '🧠 Chief Coordinator & Safety Audit',
+        quickByAgent: {
+          council: ['Run a full Multi-Agent Council review on my logged data', 'Sore throat and headache since yesterday — action plan & pharmacy phrasing?', 'Audit my vitals and medicine cabinet for risks'],
+          triage: ['Assess urgency of my selected Body Map symptoms', 'Fever 38.4°C with chills — when is ER needed?', 'Lower back pain after heavy lifting — red flags?'],
+          vitals: ['Analyze trends in my logged vital signs', 'Explain the uploaded photo of my lab results', 'How to interpret CRP, WBC, and hemoglobin?'],
+          pharma: ['Check my medicine cabinet for interactions & expirations', 'What are Czech/EU pharmacy equivalents for common OTC meds?', 'Explain the medicine box/leaflet in my uploaded photo'],
+          interpreter: ['Translate my selected symptoms for a Czech doctor with pronunciation', 'How to ask at a Czech pharmacy for sore throat & cough relief?', 'Likely questions the doctor may ask and how to reply'],
+          visit: ['Create a bilingual pre-visit brief for my doctor', 'Write the top 5 questions to ask at my appointment', 'Prepare an emergency summary of allergies & medications']
+        },
       },
       de: {
         appSub: 'Medizinischer Übersetzer, Werte & KI-Helfer',
@@ -1049,11 +1389,36 @@
         setDesc: 'Fügen Sie Ihren kostenlosen Google Gemini API-Schlüssel ein. Speicherung nur lokal im Browser.',
         modelLbl: 'Gemini-Modell', saveTestBtn: 'Speichern & Testen', removeKeyBtn: 'Schlüssel löschen',
         pdfModalTitle: 'Vorschau des Arztberichts', dlPdf: 'PDF herunterladen', dlPng: 'PNG speichern', printBtn: 'Drucken',
-        aiConnected: '🟢 Gemini AI aktiv', aiOffline: '🟡 Kein API-Schlüssel (Offline)',
+        aiConnected: '🟢 Gemini 3 aktiv', aiOffline: '🟡 Kein API-Schlüssel (Offline)',
         copied: 'Kopiert!', saved: 'Gespeichert!', noData: 'Noch keine Einträge.',
         expExpired: 'ABGELAUFEN', expSoon: 'Läuft bald ab', expOk: 'Gültig',
         normOk: 'Normal', normWarn: 'Grenzwertig', normHigh: 'Hoch', normLow: 'Niedrig',
-        quickAi: ['Analysiere meine Werte', 'Was sage ich in der Apotheke?', 'Fragen für den Arzt vorbereiten', 'CRP und Leukozyten erklären']
+        quickAi: ['Analysiere meine Werte', 'Was sage ich in der Apotheke?', 'Fragen für den Arzt vorbereiten', 'CRP und Leukozyten erklären'],
+        navAi: 'Agenten',
+        cardToCouncilBtn: 'Konzil-Analyse',
+        aiMedsBtn: 'KI Interaktionen',
+        aiVisitBtn: 'KI Arztbrief',
+        imgReadyHint: 'Bereit für Gemini 3 Vision Analyse',
+        thinkLbl: 'Denktiefe (Gemini 3)',
+        customModelLbl: 'Optional: genaue Model-ID (leer lassen für Auswahl oben)',
+        autoFallbackLbl: '⚡ Auto-Fallback-Modell bei Limit/404',
+        shareCtxLbl: '🔗 Vitalwerte, Apotheke & Notfallpass mit Agenten teilen',
+        discoverBtn: 'Modelle suchen',
+        ctxLabel: 'Live-Kontext:',
+        ctxOff: 'Kontextfreigabe in Einstellungen deaktiviert',
+        viewSubReports: '🔬 Einzelberichte der Fachagenten anzeigen',
+        councilRunning: '⚡ Gemini 3 Multi-Agenten-Konzil arbeitet...',
+        agentWorking: '⚡ Agent analysiert mit Gemini 3...',
+        stageRouter: '🧭 Router',
+        stageSynth: '🧠 Chefkoordinator & Sicherheits-Audit',
+        quickByAgent: {
+          council: ['Vollständiges Konzil anhand meiner Daten & Symptome starten', 'Halsschmerzen & Kopfschmerzen seit gestern — Plan & Apotheke?', 'Vitalwerte und Hausapotheke auf Risiken prüfen'],
+          triage: ['Dringlichkeit meiner ausgewählten Symptome bewerten', 'Fieber 38,4 °C mit Schüttelfrost — wann in die Notaufnahme?', 'Rückenschmerzen nach schwerem Heben — Warnzeichen?'],
+          vitals: ['Trend meiner gespeicherten Vitalwerte analysieren', 'Hochgeladenes Foto meiner Laborwerte erklären', 'Wie interpretiert man CRP, Leukozyten & Hämoglobin?'],
+          pharma: ['Hausapotheke auf Wechselwirkungen & Ablauf prüfen', 'Was sind typische Äquivalente in deutschen/tschechischen Apotheken?', 'Medikament auf dem hochgeladenen Foto erklären'],
+          interpreter: ['Meine Symptome für den Arzt inkl. Aussprache übersetzen', 'Wie frage ich in der Apotheke nach Hilfe bei Husten & Hals?', 'Welche Rückfragen stellt der Arzt typischerweise?'],
+          visit: ['Zweisprachiges Kurzprofil für den Arzttermin erstellen', 'Die 5 wichtigsten Fragen für mein Arztgespräch', 'Notfallübersicht mit Allergien & Medikamenten erstellen']
+        },
       }
     };
 
@@ -1170,7 +1535,15 @@
       ice: JSON.parse(localStorage.getItem('vitalvk_ice') || '{}'),
       chat: JSON.parse(localStorage.getItem('vitalvk_chat') || '[]'),
       apiKey: localStorage.getItem('vitalvk_api_key') || '',
-      model: localStorage.getItem('vitalvk_model') || 'gemini-2.5-flash',
+      model: localStorage.getItem('vitalvk_model') || 'gemini-3-flash-preview',
+      customModel: localStorage.getItem('vitalvk_custom_model') || '',
+      thinkingLevel: localStorage.getItem('vitalvk_thinking') || 'medium',
+      autoFallback: localStorage.getItem('vitalvk_autofallback') !== 'false',
+      shareContext: localStorage.getItem('vitalvk_share_ctx') !== 'false',
+      discoveredModels: JSON.parse(localStorage.getItem('vitalvk_models_cache') || '[]'),
+      activeAgent: localStorage.getItem('vitalvk_agent') || 'council',
+      pendingImage: null,
+      isBusy: false,
       lastAiTranslation: ''
     };
 
@@ -1206,9 +1579,11 @@
       $('bodySideLabel').textContent = state.bodySide === 'front' ? t('front') : t('back');
       renderSymptoms();
       renderDurations();
-      renderDoctorCard();
+      renderDoctorCard(); renderAgentContextBar();
       renderPhrases();
       renderAiStatus();
+      renderAgents();
+      renderAgentContextBar();
       renderQuickAi();
       renderVitalsHistory();
       renderNorms();
@@ -1228,7 +1603,7 @@
           if (state.symptoms.includes(id)) state.symptoms = state.symptoms.filter((x) => x !== id);
           else state.symptoms.push(id);
           renderSymptoms();
-          renderDoctorCard();
+          renderDoctorCard(); renderAgentContextBar();
         };
       });
     }
@@ -1304,18 +1679,217 @@
       });
     }
 
-    // ==================== GEMINI AI ENGINE (GITHUB PAGES READY) ====================
+    // ==================== GEMINI 3 MULTI-AGENT ENGINE (GITHUB PAGES READY) ====================
+    const AGENTS = [
+      {
+        id: 'council',
+        ico: '🧠',
+        tier: 'MULTI-AGENT',
+        isCouncil: true,
+        name: { bg: 'Консилиум', cz: 'Konzilium', en: 'AI Council', de: 'KI-Konzil' },
+        desc: {
+          bg: '3 специалиста паралелно + одит за безопасност + финален план',
+          cz: '3 specialisté paralelně + bezpečnostní audit + plán',
+          en: '3 specialists in parallel + safety audit + action plan',
+          de: '3 Fachagenten parallel + Sicherheits-Audit + Plan'
+        },
+        rolePrompt: ''
+      },
+      {
+        id: 'triage',
+        ico: '🚨',
+        tier: 'TRIAGE',
+        name: { bg: 'Триаж & Симптоми', cz: 'Triáž & Příznaky', en: 'Clinical Triage', de: 'Triage & Symptome' },
+        desc: {
+          bg: 'Ниво на спешност, червени флагове и стъпки',
+          cz: 'Naléhavost, varovné příznaky a postup',
+          en: 'Urgency tier, red flags & next steps',
+          de: 'Dringlichkeit, Warnzeichen & Schritte'
+        },
+        rolePrompt: `You are VitalVK Clinical Triage Specialist — an elite medical triage and symptom-stratification agent.
+Your job:
+1. Assign a clear Urgency Level right at the top: 🟢 Self-care / Home monitoring, 🟡 See a Doctor within 24–48h, or 🔴 Urgent Care / Call 112 immediately.
+2. Analyze the user's symptoms, pain intensity, duration, and body area alongside their logged vitals/ICE history if provided.
+3. List 2–4 informational possibilities to discuss with a doctor (never claim a definitive diagnosis).
+4. Provide a sharp "Red Flags (Call 112 / ER if...)" checklist.
+5. Give practical, safe immediate comfort/support steps and 2–3 key clarifying questions a doctor will want answered.`
+      },
+      {
+        id: 'vitals',
+        ico: '📊',
+        tier: 'LAB & VITALS',
+        name: { bg: 'Лаб & Показатели', cz: 'Lab & Hodnoty', en: 'Lab & Vitals', de: 'Labor & Werte' },
+        desc: {
+          bg: 'Трендове на кръвно/пулс и разчитане на снимки на изследвания',
+          cz: 'Trendy tlaku/pulsu a čtení fotek výsledků',
+          en: 'BP/pulse trends & blood-test photo analysis',
+          de: 'Vital-Trends & Laborbefund-Fotoanalyse'
+        },
+        rolePrompt: `You are VitalVK Lab & Vitals Telemetry Analyst — an elite clinical data interpreter.
+Your job:
+1. Analyze logged blood pressure, pulse, temperature, glucose, and SpO2 trends over time (spot upward/downward patterns, spikes, or normal stability).
+2. If an image of lab results / blood tests is attached, carefully read every visible parameter, value, and reference range, flagging any High (⬆️) or Low (⬇️) values clearly.
+3. Explain medical markers (CRP, WBC, Hb, TSH, HbA1c, ALT/AST, creatinine, lipids, etc.) in crisp, plain language without jargon overload.
+4. Highlight what to track next and what specific points to mention to the physician.`
+      },
+      {
+        id: 'pharma',
+        ico: '💊',
+        tier: 'PHARMA',
+        name: { bg: 'Фармаколог', cz: 'Farmakolog', en: 'Pharmacology', de: 'Pharmakologie' },
+        desc: {
+          bg: 'Взаимодействия, аптечка, срокове и BG ↔ CZ/DE аналози',
+          cz: 'Interakce, lékárnička, expirace a ekvivalenty',
+          en: 'Interactions, cabinet audit & EU/CZ equivalents',
+          de: 'Wechselwirkungen, Hausapotheke & Äquivalente'
+        },
+        rolePrompt: `You are VitalVK Pharmacology & Medication Safety Agent.
+Your job:
+1. Audit the user's Medicine Cabinet and ICE Passport (allergies, regular meds, chronic conditions) for potential interactions, duplicate active ingredients, or expired items.
+2. When asked about medications across borders (especially Bulgaria ↔ Czech Republic / Germany / EU), explain active ingredients (INN) and common local OTC brand equivalents accurately (e.g., paracetamol/Paralen, ibuprofen/Ibalgin/Nurofen, etc.) without prescribing prescription-only drugs.
+3. If a photo of a medicine box, blister pack, or leaflet is attached, identify the active substance, typical purpose, key warnings, and how to confirm dosing with a pharmacist.
+4. Always cross-check against the user's recorded allergies and flag any conflict in BOLD.`
+      },
+      {
+        id: 'interpreter',
+        ico: '🗣️',
+        tier: 'INTERPRETER',
+        name: { bg: 'Мед. Преводач', cz: 'Med. Překladač', en: 'Med Interpreter', de: 'Med. Dolmetscher' },
+        desc: {
+          bg: 'Прецизен превод BG/CZ/DE/EN с произношение и въпроси',
+          cz: 'Přesný překlad BG/CZ/DE/EN s výslovností',
+          en: 'Exact clinical translation with pronunciation',
+          de: 'Präzise Fachübersetzung mit Aussprache'
+        },
+        rolePrompt: `You are VitalVK Medical Interpreter Agent (specialist in Bulgarian, Czech, German, and English clinic & pharmacy communication).
+Your job:
+1. Produce an accurate, polite, medically clear phrase in the target doctor/pharmacy language ready to show on screen or read aloud.
+2. Provide an easy phonetic pronunciation guide so the patient can say it naturally.
+3. Predict 2–3 likely follow-up questions the doctor or pharmacist will ask, with short ready-to-use bilingual answers.
+4. Preserve all allergy, pain-scale, and medication details accurately.`
+      },
+      {
+        id: 'visit',
+        ico: '📋',
+        tier: 'VISIT PREP',
+        name: { bg: 'За Преглед', cz: 'K Lékaři', en: 'Visit Planner', de: 'Arzttermin' },
+        desc: {
+          bg: 'Двуезично резюме за кабинета + Топ 5 въпроса',
+          cz: 'Dvojjazyčné shrnutí pro ordinaci + Top 5 otázek',
+          en: 'Bilingual doctor-ready brief + Top 5 questions',
+          de: 'Zweisprachiges Arztbriefing + Top 5 Fragen'
+        },
+        rolePrompt: `You are VitalVK Doctor Visit & Care Coordinator Agent.
+Your job:
+1. Synthesize the patient's Body Map symptoms, recent vitals, current medications, and ICE allergies/conditions into a concise, structured "Clinical Pre-Visit Brief" (Chief Complaint, Timeline, Recent Vitals, Active Meds, Allergies).
+2. Provide the brief both in the user's interface language AND in the selected target Doctor Card language so it can be handed straight to the doctor.
+3. Provide the Top 5 high-impact questions the patient should ask during the appointment so nothing critical is forgotten.`
+      }
+    ];
+
+    function getActiveModel() {
+      const custom = (state.customModel || '').trim();
+      return custom || state.model || 'gemini-3-flash-preview';
+    }
+
+    function getAgent(id) {
+      return AGENTS.find((a) => a.id === id) || AGENTS[0];
+    }
+
     function renderAiStatus() {
       const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 10);
+      const activeMod = getActiveModel();
       $('aiDot').classList.toggle('on', hasKey);
       $('aiStatusText').innerHTML = hasKey
-        ? `<span class="badge badge-ok">${t('aiConnected')} (${state.model})</span>`
+        ? `<span class="badge badge-ok">${t('aiConnected')} • ${escapeHtml(activeMod)} (${state.thinkingLevel})</span>`
         : `<span class="badge badge-warn">${t('aiOffline')}</span>`;
     }
 
+    function renderAgents() {
+      const grid = $('agentsGrid');
+      if (!grid) return;
+      grid.innerHTML = AGENTS.map((a) => `
+        <button class="agent-card ${a.isCouncil ? 'council-card' : ''} ${state.activeAgent === a.id ? 'active' : ''}" data-agent="${a.id}" type="button">
+          <div class="agent-head">
+            <span class="agent-ico">${a.ico}</span>
+            <span class="agent-tier">${a.tier}</span>
+          </div>
+          <div class="agent-name">${a.name[state.lang] || a.name.bg}</div>
+          <div class="agent-desc">${a.desc[state.lang] || a.desc.bg}</div>
+        </button>
+      `).join('');
+      grid.querySelectorAll('.agent-card').forEach((btn) => {
+        btn.onclick = () => {
+          state.activeAgent = btn.dataset.agent;
+          localStorage.setItem('vitalvk_agent', state.activeAgent);
+          renderAgents();
+          renderQuickAi();
+          const ag = getAgent(state.activeAgent);
+          toast(`${ag.ico} ${ag.name[state.lang] || ag.name.bg}`);
+        };
+      });
+    }
+
+    function renderAgentContextBar() {
+      const bar = $('agentContextBar');
+      if (!bar) return;
+      if (!state.shareContext) {
+        bar.innerHTML = `<span class="ctx-pill">🔒 ${t('ctxOff')}</span>`;
+        return;
+      }
+      const partName = (BODY_PARTS[state.part] || BODY_PARTS.head)[state.lang];
+      const vitCount = state.vitals.length;
+      const medCount = state.meds.length;
+      const hasIce = Boolean(state.ice.allergy || state.ice.chronic || state.ice.meds || state.ice.blood);
+      bar.innerHTML = `
+        <span style="font-weight:800;color:var(--muted)">${t('ctxLabel')}</span>
+        <span class="ctx-pill live">🩺 ${escapeHtml(partName)} (${state.pain}/10)</span>
+        <span class="ctx-pill ${vitCount ? 'live' : ''}">❤️ ${vitCount}</span>
+        <span class="ctx-pill ${medCount ? 'live' : ''}">💊 ${medCount}</span>
+        <span class="ctx-pill ${hasIce ? 'live' : ''}">🪪 ICE ${hasIce ? '✓' : '—'}</span>
+        <span class="ctx-pill live">🌐 → ${state.cardLang.toUpperCase()}</span>
+      `;
+    }
+
+    function buildLiveContext() {
+      if (!state.shareContext) return '';
+      const lines = [];
+      const partEn = (BODY_PARTS[state.part] || BODY_PARTS.head).en;
+      const sympsEn = state.symptoms.map((id) => {
+        const s = SYMPTOMS.find((x) => x.id === id);
+        return s ? s.en : id;
+      }).join(', ');
+      const durEn = (DURATIONS.find((d) => d.id === state.dur) || DURATIONS[0]).en;
+      lines.push(`Active Body Map: ${partEn} (${state.bodySide}), Symptoms: ${sympsEn || 'none selected'}, Pain: ${state.pain}/10, Duration: ${durEn}.`);
+      lines.push(`Interface Language: ${state.lang.toUpperCase()}, Target Doctor Card Language: ${state.cardLang.toUpperCase()}.`);
+      if (state.vitals.length) {
+        const vSummary = state.vitals.slice(0, 8).map((v) =>
+          `[${v.date}] BP:${v.sys || '-'}/${v.dia || '-'} HR:${v.pulse || '-'} T:${v.temp || '-'}°C Glu:${v.gluc || '-'} SpO2:${v.spo2 || '-'}%`
+        ).join(' | ');
+        lines.push(`Recent Vitals Log (newest first): ${vSummary}`);
+      }
+      if (state.meds.length) {
+        const today = todayStr();
+        const mSummary = state.meds.map((m) => {
+          const expFlag = m.exp && m.exp < today ? ' [EXPIRED]' : '';
+          const takenFlag = m.takenDate === today ? ' [taken today]' : '';
+          return `${m.name} (${m.dose || 'no dose'}, exp:${m.exp || 'n/a'}${expFlag}${takenFlag})`;
+        }).join('; ');
+        lines.push(`Medicine Cabinet: ${mSummary}`);
+      }
+      const iceParts = [];
+      if (state.ice.blood) iceParts.push(`Blood: ${state.ice.blood}`);
+      if (state.ice.allergy) iceParts.push(`ALLERGIES: ${state.ice.allergy}`);
+      if (state.ice.chronic) iceParts.push(`Chronic conditions: ${state.ice.chronic}`);
+      if (state.ice.meds) iceParts.push(`Regular medications: ${state.ice.meds}`);
+      if (iceParts.length) lines.push(`ICE Medical Profile: ${iceParts.join(' | ')}`);
+      return `\n\n--- LIVE PATIENT APP TELEMETRY (use only when relevant to the question) ---\n${lines.join('\n')}`;
+    }
+
     function renderQuickAi() {
-      const items = t('quickAi');
-      $('aiQuickChips').innerHTML = items.map((q) => `<button class="chip">${q}</button>`).join('');
+      const qMap = t('quickByAgent');
+      const items = (qMap && qMap[state.activeAgent]) || t('quickAi') || [];
+      $('aiQuickChips').innerHTML = items.map((q) => `<button class="chip" type="button">${escapeHtml(q)}</button>`).join('');
       $('aiQuickChips').querySelectorAll('.chip').forEach((c) => {
         c.onclick = () => {
           $('chatInput').value = c.textContent;
@@ -1324,66 +1898,463 @@
       });
     }
 
-    function renderChat() {
-      const box = $('chatBox');
-      if (!state.chat.length) {
-        const welcome = state.lang === 'cz'
-          ? 'Ahoj! Jsem VitalVK AI. Pomohu ti s překladem k lékaři, vysvětlením hodnot nebo přípravou otázek na vyšetření.'
-          : state.lang === 'en'
-          ? 'Hi! I am VitalVK AI. I can help translate medical phrases, explain vitals & lab norms, or prepare questions for your doctor.'
-          : state.lang === 'de'
-          ? 'Hallo! Ich bin VitalVK AI. Ich helfe bei Übersetzungen für Arzt/Apotheke, Vitalwerten und Arztfragen.'
-          : 'Здравей! Аз съм VitalVK AI. Мога да превеждам за лекар/аптека, да обяснявам стойности и изследвания или да подготвя въпроси за преглед.';
-        box.innerHTML = `<div class="msg ai">${welcome}</div>`;
-        return;
-      }
-      box.innerHTML = state.chat.map((m, i) => `
-        <div class="msg ${m.role}">
-          <div>${escapeHtml(m.text)}</div>
-          ${m.role === 'ai' ? `<div class="msg-actions"><button class="btn btn-sm" data-cidx="${i}">📋</button><button class="btn btn-sm" data-sidx="${i}">🔊</button></div>` : ''}
-        </div>
-      `).join('');
-      box.querySelectorAll('[data-cidx]').forEach((b) => {
-        b.onclick = () => { navigator.clipboard?.writeText(state.chat[+b.dataset.cidx].text); toast(t('copied')); };
-      });
-      box.querySelectorAll('[data-sidx]').forEach((b) => {
-        b.onclick = () => speakText(state.chat[+b.dataset.sidx].text, state.lang);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    async function callGemini(userPrompt, systemExtra = '') {
-      const key = (state.apiKey || '').trim();
-      if (!key) {
-        return offlineSmartFallback(userPrompt);
+    function renderMarkdown(raw) {
+      let s = escapeHtml(raw || '');
+      // Headings
+      s = s.replace(/^####\s+(.+)$/gm, '<h4>$1</h4>');
+      s = s.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>');
+      s = s.replace(/^##\s+(.+)$/gm, '<h3>$1</h3>');
+      // Inline code, bold, italic
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+      // Line-by-line list grouping
+      const lines = s.split('\n');
+      let out = [];
+      let inUl = false, inOl = false;
+      const closeLists = () => {
+        if (inUl) { out.push('</ul>'); inUl = false; }
+        if (inOl) { out.push('</ol>'); inOl = false; }
+      };
+      for (const line of lines) {
+        const ulMatch = line.match(/^\s*[-•*]\s+(.+)$/);
+        const olMatch = line.match(/^\s*\d+[.)]\s+(.+)$/);
+        if (ulMatch) {
+          if (inOl) { out.push('</ol>'); inOl = false; }
+          if (!inUl) { out.push('<ul>'); inUl = true; }
+          out.push(`<li>${ulMatch[1]}</li>`);
+        } else if (olMatch) {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          if (!inOl) { out.push('<ol>'); inOl = true; }
+          out.push(`<li>${olMatch[1]}</li>`);
+        } else {
+          closeLists();
+          if (!line.trim()) continue;
+          if (line.startsWith('<h3') || line.startsWith('<h4')) out.push(line);
+          else out.push(`<p>${line}</p>`);
+        }
       }
-      const sys = `You are VitalVK AI, a helpful, concise, empathetic medical communication and health literacy assistant inside a personal PWA app.
-Respond in the user's interface language (${state.lang.toUpperCase()}) unless asked to translate into another language.
-Never claim to diagnose or prescribe; give clear, practical, structured guidance, highlight red-flag warning signs when relevant, and remind to consult a doctor or call 112 for emergencies.
-Keep answers well-structured with short bullet points. ${systemExtra}`;
+      closeLists();
+      return out.join('');
+    }
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sys }] },
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: { temperature: 0.4, maxOutputTokens: 900 }
-        })
+    function renderChat() {
+      const box = $('chatBox');
+      if (!state.chat.length) {
+        const welcome = state.lang === 'cz'
+          ? 'Ahoj! Jsem **VitalVK Multi-Agent Core (Gemini 3)**. Vyber si specializovaného agenta výše nebo zapni **🧠 Konzilium**, kde 3 agenti spolupracují paralelně. Můžeš také nahrát 📷 fotku výsledků nebo léku.'
+          : state.lang === 'en'
+          ? 'Hi! I am **VitalVK Multi-Agent Core (Gemini 3)**. Choose a specialist agent above or run **🧠 AI Council** for parallel multi-agent collaboration with safety audit. You can also upload a 📷 photo of lab results or medicine.'
+          : state.lang === 'de'
+          ? 'Hallo! Ich bin **VitalVK Multi-Agent Core (Gemini 3)**. Wähle oben einen Fachagenten oder starte das **🧠 KI-Konzil** für parallele Analyse mit Sicherheits-Audit. Du kannst auch ein 📷 Foto von Laborwerten oder Medikamenten hochladen.'
+          : 'Здравей! Аз съм **VitalVK Multi-Agent Core (Gemini 3)**. Избери специалист по-горе или пусни **🧠 Консилиум**, при който 3 агента работят паралелно с одит за безопасност. Можеш да качиш и 📷 снимка на изследвания, рецепта или лекарство.';
+        box.innerHTML = `<div class="msg ai"><div class="msg-body">${renderMarkdown(welcome)}</div></div>`;
+        return;
+      }
+      box.innerHTML = state.chat.map((m, i) => {
+        if (m.role === 'user') {
+          return `
+            <div class="msg user">
+              ${m.imgThumb ? `<img src="${m.imgThumb}" class="msg-img-thumb" alt="uploaded" />` : ''}
+              <div>${escapeHtml(m.text)}</div>
+            </div>
+          `;
+        }
+        const ag = m.agentId ? getAgent(m.agentId) : null;
+        const metaLeft = ag ? `${ag.ico} ${escapeHtml(ag.name[state.lang] || ag.name.bg)}` : '🤖 VitalVK AI';
+        const metaRight = m.modelUsed
+          ? `<span class="msg-model-tag">${escapeHtml(m.modelUsed)}${m.ms ? ` • ${(m.ms / 1000).toFixed(1)}s` : ''}</span>`
+          : '';
+        let subHtml = '';
+        if (Array.isArray(m.subReports) && m.subReports.length) {
+          subHtml = `
+            <details class="council-reports">
+              <summary>${t('viewSubReports')} (${m.subReports.length})</summary>
+              ${m.subReports.map((sr) => {
+                const sa = getAgent(sr.agentId);
+                return `
+                  <div class="sub-report">
+                    <div class="sub-report-head">
+                      <span>${sa.ico} ${escapeHtml(sa.name[state.lang] || sa.name.bg)}</span>
+                      <span class="msg-model-tag">${escapeHtml(sr.modelUsed || '')}${sr.ms ? ` • ${(sr.ms / 1000).toFixed(1)}s` : ''}</span>
+                    </div>
+                    <div class="msg-body">${renderMarkdown(sr.text)}</div>
+                  </div>
+                `;
+              }).join('')}
+            </details>
+          `;
+        }
+        return `
+          <div class="msg ai">
+            <div class="msg-meta">
+              <span class="msg-agent-tag">${metaLeft}</span>
+              ${metaRight}
+            </div>
+            <div class="msg-body">${m.loading ? escapeHtml(m.text) : renderMarkdown(m.text)}</div>
+            ${subHtml}
+            ${!m.loading ? `
+              <div class="msg-actions">
+                <button class="btn btn-sm" data-cidx="${i}" type="button">📋</button>
+                <button class="btn btn-sm" data-sidx="${i}" type="button">🔊</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      box.querySelectorAll('[data-cidx]').forEach((b) => {
+        b.onclick = () => { navigator.clipboard?.writeText(state.chat[+b.dataset.cidx].text); toast(t('copied')); };
       });
+      box.querySelectorAll('[data-sidx]').forEach((b) => {
+        b.onclick = () => {
+          const item = state.chat[+b.dataset.sidx];
+          const speakLang = item.agentId === 'interpreter' ? state.cardLang : state.lang;
+          speakText(item.text.replace(/[*#`]/g, ''), speakLang);
+        };
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Pipeline Visualizer helpers
+    let pipelineInterval = null;
+    function showPipeline(titleText, steps) {
+      const box = $('pipelineBox');
+      $('pipelineTitleText').textContent = titleText;
+      const t0 = performance.now();
+      clearInterval(pipelineInterval);
+      $('pipelineTimer').textContent = '0.0s';
+      pipelineInterval = setInterval(() => {
+        $('pipelineTimer').textContent = `${((performance.now() - t0) / 1000).toFixed(1)}s`;
+      }, 120);
+      renderPipelineSteps(steps);
+      box.classList.add('show');
+    }
+    function renderPipelineSteps(steps) {
+      $('pipelineSteps').innerHTML = steps.map((s) => {
+        const icon = s.status === 'done' ? '✓' : s.status === 'err' ? '✕' : s.status === 'running' ? '⏳' : '○';
+        return `<span class="p-step ${s.status}">${icon} ${escapeHtml(s.label)}</span>`;
+      }).join('');
+    }
+    function hidePipeline() {
+      clearInterval(pipelineInterval);
+      setTimeout(() => $('pipelineBox')?.classList.remove('show'), 900);
+    }
+
+    // Live Model Discovery from Google Gemini API
+    async function discoverGeminiModels(apiKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=100`;
+      const res = await fetch(url);
       if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error?.message || `HTTP ${res.status}`);
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error?.message || `HTTP ${res.status}`);
       }
       const data = await res.json();
-      const txt = data.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
-      if (!txt) throw new Error('Empty AI response');
-      return txt.trim();
+      const models = (data.models || [])
+        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map((m) => (m.name || '').replace(/^models\//, ''))
+        .filter((id) => id.startsWith('gemini-') && !id.includes('embedding') && !id.includes('imagen') && !id.includes('tts'));
+      // Sort: gemini-3* first, then gemini-2.5*, then rest
+      models.sort((a, b) => {
+        const score = (x) => {
+          if (x.startsWith('gemini-3.1')) return 0;
+          if (x.startsWith('gemini-3')) return 1;
+          if (x.startsWith('gemini-2.5')) return 2;
+          return 3;
+        };
+        return score(a) - score(b) || a.localeCompare(b);
+      });
+      state.discoveredModels = models;
+      localStorage.setItem('vitalvk_models_cache', JSON.stringify(models));
+      populateModelDropdown(models);
+      return models;
+    }
+
+    function populateModelDropdown(extraModels = []) {
+      const sel = $('modelSelect');
+      if (!sel) return;
+      const defaults = [
+        { id: 'gemini-3-flash-preview', label: 'gemini-3-flash-preview (Gemini 3 Flash — Препоръчан)' },
+        { id: 'gemini-3-pro-preview', label: 'gemini-3-pro-preview (Gemini 3 Pro — Елитен анализ)' },
+        { id: 'gemini-3.1-pro-preview', label: 'gemini-3.1-pro-preview (Gemini 3.1 Pro — Флагман)' },
+        { id: 'gemini-3.1-flash-lite-preview', label: 'gemini-3.1-flash-lite-preview (Gemini 3.1 Flash-Lite)' },
+        { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Резервен стабилен)' },
+        { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro (Резервен Pro)' }
+      ];
+      const seen = new Set();
+      const merged = [];
+      // Put live-discovered Gemini 3 models at the very top
+      extraModels.forEach((id) => {
+        if (!seen.has(id)) {
+          seen.add(id);
+          const tag = id.includes('gemini-3') ? ' ★ Gemini 3 (Live)' : ' (Live)';
+          merged.push({ id, label: id + tag });
+        }
+      });
+      defaults.forEach((d) => {
+        if (!seen.has(d.id)) {
+          seen.add(d.id);
+          merged.push(d);
+        }
+      });
+      sel.innerHTML = merged.map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`).join('');
+      if (merged.some((m) => m.id === state.model)) {
+        sel.value = state.model;
+      } else if (merged.length) {
+        sel.value = merged[0].id;
+      }
+    }
+
+    // Core Gemini 3 API Caller with Thinking Level + Multimodal + Auto-Fallback
+    async function callGeminiRaw({ prompt, systemInstruction, history = [], image = null, temperature = 0.35, maxTokens = 1400, thinkingOverride = null }) {
+      const key = (state.apiKey || '').trim();
+      if (!key) throw new Error('NO_API_KEY');
+
+      const primary = getActiveModel();
+      const fallbackPool = [
+        primary,
+        ...state.discoveredModels.filter((m) => m.includes('gemini-3')),
+        'gemini-3-flash-preview',
+        'gemini-3-pro-preview',
+        'gemini-3.1-pro-preview',
+        'gemini-3.1-flash-lite-preview',
+        'gemini-2.5-flash',
+        'gemini-2.5-pro'
+      ];
+      const uniqueCandidates = state.autoFallback
+        ? [...new Set(fallbackPool.filter(Boolean))]
+        : [primary];
+
+      const userParts = [{ text: prompt }];
+      if (image && image.base64) {
+        userParts.push({ inlineData: { mimeType: image.mimeType || 'image/jpeg', data: image.base64 } });
+      }
+      const contents = [
+        ...history.map((h) => ({ role: h.role === 'user' ? 'user' : 'model', parts: [{ text: h.text }] })),
+        { role: 'user', parts: userParts }
+      ];
+
+      let lastErr = null;
+      const tStart = performance.now();
+
+      for (const modelId of uniqueCandidates) {
+        const isG3 = modelId.includes('gemini-3');
+        const thinkLvl = thinkingOverride || state.thinkingLevel || 'medium';
+
+        const makeBody = (withThinking) => {
+          const genCfg = { temperature, maxOutputTokens: maxTokens };
+          if (withThinking && isG3 && thinkLvl) {
+            genCfg.thinkingConfig = { thinkingLevel: thinkLvl };
+          }
+          return JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents,
+            generationConfig: genCfg
+          });
+        };
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(key)}`;
+        let res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: makeBody(true)
+        });
+
+        // If Gemini rejects thinkingConfig (400), cleanly retry same model without thinkingConfig
+        if (res.status === 400 && isG3) {
+          const errProbe = await res.clone().json().catch(() => ({}));
+          const msg = (errProbe.error?.message || '').toLowerCase();
+          if (msg.includes('thinking') || msg.includes('unknown name')) {
+            res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: makeBody(false)
+            });
+          }
+        }
+
+        if (res.ok) {
+          const data = await res.json();
+          const parts = data.candidates?.[0]?.content?.parts || [];
+          // Exclude thought summary parts if returned separately
+          const text = parts.filter((p) => !p.thought && p.text).map((p) => p.text).join('').trim()
+            || parts.map((p) => p.text || '').join('').trim();
+          if (!text) {
+            lastErr = new Error('Empty AI response');
+            continue;
+          }
+          return { text, modelUsed: modelId, ms: Math.round(performance.now() - tStart) };
+        }
+
+        const errData = await res.json().catch(() => ({}));
+        const errMsg = errData.error?.message || `HTTP ${res.status}`;
+        lastErr = new Error(`${modelId}: ${errMsg}`);
+
+        // Stop immediately on invalid API key / auth failure (401/403)
+        if (res.status === 401 || res.status === 403 || errMsg.toLowerCase().includes('api key')) {
+          throw lastErr;
+        }
+        // Otherwise (404 model not found, 429 quota, 503 overload) try next model in fallback chain
+      }
+      throw lastErr || new Error('Gemini API request failed');
+    }
+
+    // Legacy wrapper used by Translator & Settings Test
+    async function callGemini(userPrompt, systemExtra = '') {
+      const key = (state.apiKey || '').trim();
+      if (!key) return offlineSmartFallback(userPrompt);
+      const sys = `You are VitalVK AI powered by Gemini 3, an elite medical communication and health literacy assistant.
+Respond in ${state.lang.toUpperCase()} unless asked to translate into another language.
+Never claim to diagnose or prescribe; give clear, practical, structured guidance, highlight red-flag warning signs, and remind to consult a doctor or call 112 for emergencies.
+${systemExtra}`;
+      const r = await callGeminiRaw({ prompt: userPrompt, systemInstruction: sys, maxTokens: 1200 });
+      return r.text;
+    }
+
+    // Run a single specialized agent
+    async function runSpecialistAgent(agentId, userPrompt, image = null, includeHistory = true, customThinking = null) {
+      const ag = getAgent(agentId);
+      const liveCtx = buildLiveContext();
+      const langNames = { bg: 'Bulgarian', cz: 'Czech', en: 'English', de: 'German' };
+      const sys = `${ag.rolePrompt}
+
+CRITICAL RULES:
+- Respond clearly in ${langNames[state.lang] || 'Bulgarian'} (unless translating phrases into ${langNames[state.cardLang] || 'Czech'} as requested).
+- Use clean Markdown with short headings (###), bold key warnings, and bullet points.
+- Never claim to make a formal medical diagnosis or issue prescriptions. Always flag emergency signs (call 112 / 155).
+- Be concrete, structured, empathetic, and immediately actionable.${liveCtx}`;
+
+      const recentHistory = includeHistory
+        ? state.chat
+            .filter((m) => !m.loading && m.text && (m.role === 'user' || m.role === 'ai'))
+            .slice(-6)
+            .map((m) => ({ role: m.role, text: m.text.slice(0, 900) }))
+        : [];
+
+      const res = await callGeminiRaw({
+        prompt: userPrompt,
+        systemInstruction: sys,
+        history: recentHistory,
+        image,
+        temperature: agentId === 'interpreter' ? 0.25 : 0.35,
+        maxTokens: 1500,
+        thinkingOverride: customThinking
+      });
+      return { agentId, ...res };
+    }
+
+    // Multi-Agent Council Orchestrator (Router -> Parallel Specialists -> Chief Coordinator & Safety Audit)
+    async function runCouncilPipeline(userPrompt, image = null) {
+      const t0 = performance.now();
+      const steps = [
+        { id: 'router', label: t('stageRouter'), status: 'running' }
+      ];
+      showPipeline(t('councilRunning'), steps);
+
+      // Stage 1: Smart Router picks 2–3 best specialists
+      let selectedIds = ['triage', 'pharma', 'interpreter'];
+      try {
+        const routerPrompt = `User query: "${userPrompt}"
+Has attached image: ${image ? 'YES' : 'NO'}
+Logged vitals count: ${state.vitals.length}, Meds count: ${state.meds.length}.
+Pick the 2 or 3 most relevant specialist IDs from: ["triage", "vitals", "pharma", "interpreter", "visit"].
+Return ONLY a JSON array of 2 to 3 strings, e.g. ["triage","vitals","pharma"]. No markdown, no explanation.`;
+        const rOut = await callGeminiRaw({
+          prompt: routerPrompt,
+          systemInstruction: 'You are a clinical multi-agent router. Output strictly a valid JSON array of 2-3 agent IDs.',
+          temperature: 0.1,
+          maxTokens: 120,
+          thinkingOverride: 'low'
+        });
+        const match = rOut.text.match(/\[[\s\S]*?\]/);
+        if (match) {
+          const parsed = JSON.parse(match[0]);
+          const valid = parsed.filter((id) => ['triage', 'vitals', 'pharma', 'interpreter', 'visit'].includes(id));
+          if (valid.length >= 2) selectedIds = [...new Set(valid)].slice(0, 3);
+        }
+      } catch {
+        // Deterministic fallback routing if router JSON fails
+        const low = userPrompt.toLowerCase();
+        const picks = new Set(['triage']);
+        if (image || /кръв|стойност|crp|захар|пулс|изслед|hodnot|vital|lab|wert|blut/.test(low)) picks.add('vitals');
+        if (/лекарств|аптеч|аптек|хапч|взаимод|аналог|lék|med|pharma|apothek/.test(low) || state.meds.length) picks.add('pharma');
+        if (/превед|чешк|немск|кажа|fráz|přelož|translat|übersetz/.test(low)) picks.add('interpreter');
+        if (/преглед|въпрос|лекар|doktor|doctor|arzt/.test(low)) picks.add('visit');
+        selectedIds = [...picks].slice(0, 3);
+        if (selectedIds.length < 2) selectedIds.push('visit');
+      }
+
+      steps[0].status = 'done';
+      selectedIds.forEach((id) => {
+        const ag = getAgent(id);
+        steps.push({ id, label: `${ag.ico} ${ag.name[state.lang] || ag.name.bg}`, status: 'running' });
+      });
+      steps.push({ id: 'synth', label: t('stageSynth'), status: 'pending' });
+      renderPipelineSteps(steps);
+
+      // Stage 2: Execute Specialist Agents in PARALLEL
+      const subReports = await Promise.all(selectedIds.map(async (id) => {
+        const stepObj = steps.find((s) => s.id === id);
+        try {
+          const r = await runSpecialistAgent(id, userPrompt, image, false, 'low');
+          if (stepObj) stepObj.status = 'done';
+          renderPipelineSteps(steps);
+          return r;
+        } catch (err) {
+          if (stepObj) stepObj.status = 'err';
+          renderPipelineSteps(steps);
+          return { agentId: id, text: `⚠️ Specialist unavailable: ${err.message}`, modelUsed: getActiveModel(), ms: 0 };
+        }
+      }));
+
+      // Stage 3: Chief Medical Coordinator & Safety Auditor Synthesis
+      const synthStep = steps.find((s) => s.id === 'synth');
+      if (synthStep) synthStep.status = 'running';
+      renderPipelineSteps(steps);
+
+      const langNames = { bg: 'Bulgarian', cz: 'Czech', en: 'English', de: 'German' };
+      const targetDocLang = langNames[state.cardLang] || 'Czech';
+      const reportsBlob = subReports.map((r) => {
+        const ag = getAgent(r.agentId);
+        return `=== ${ag.ico} ${ag.name.en} ===\n${r.text}`;
+      }).join('\n\n');
+
+      const synthSystem = `You are the Chief Medical Coordinator & Safety Auditor of VitalVK Multi-Agent Council (powered by Gemini 3).
+You just received independent analyses from your specialist agents.
+Your task:
+1. Cross-check all specialist advice against the patient's ICE allergies, chronic conditions, and active medications to guarantee ZERO unsafe conflicts.
+2. Synthesize everything into ONE cohesive, executive, easy-to-scan Action Plan in ${langNames[state.lang] || 'Bulgarian'} with these crisp sections:
+   - ### 🚦 Оценка на спешността (🟢 / 🟡 / 🔴)
+   - ### 🧠 Ключови изводи от консилиума
+   - ### ✅ Конкретен план за действие (1, 2, 3...)
+   - ### 🗣️ Готова фраза за лекар / аптека (${targetDocLang})
+   - ### ❓ Топ въпроси за лекаря
+3. Never repeat verbose filler from specialists; distill the highest-value insights cleanly. Never claim to diagnose or prescribe; always include 112/155 emergency guidance when red flags exist.${buildLiveContext()}`;
+
+      const synthPrompt = `Original user request: "${userPrompt}"\n\nSpecialist Agent Reports:\n${reportsBlob}\n\nProduce the unified Chief Coordinator Action Plan now.`;
+
+      const finalRes = await callGeminiRaw({
+        prompt: synthPrompt,
+        systemInstruction: synthSystem,
+        temperature: 0.3,
+        maxTokens: 1800,
+        thinkingOverride: state.thinkingLevel || 'medium'
+      });
+
+      if (synthStep) synthStep.status = 'done';
+      renderPipelineSteps(steps);
+      hidePipeline();
+
+      return {
+        agentId: 'council',
+        text: finalRes.text,
+        modelUsed: finalRes.modelUsed,
+        ms: Math.round(performance.now() - t0),
+        subReports
+      };
     }
 
     function offlineSmartFallback(prompt) {
@@ -1392,41 +2363,125 @@ Keep answers well-structured with short bullet points. ${systemExtra}`;
       if (low.includes('стойност') || low.includes('hodnot') || low.includes('vital') || low.includes('werte')) {
         if (state.vitals.length) {
           const v = state.vitals[0];
-          info = `📊 Последен запис (${v.date}): Кръвно ${v.sys || '—'}/${v.dia || '—'} mmHg, Пулс ${v.pulse || '—'}, Темп. ${v.temp || '—'}°C, Захар ${v.gluc || '—'} mmol/L, SpO₂ ${v.spo2 || '—'}%.\n` +
-                 `• Нормално кръвно: под 120/80 mmHg (повишено ≥ 140/90).\n• Нормален пулс: 60–100 уд/мин.\n• Нормална сатурация: 95–100%.\n`;
+          info = `📊 **Последен запис (${v.date}):** Кръвно ${v.sys || '—'}/${v.dia || '—'} mmHg, Пулс ${v.pulse || '—'}, Темп. ${v.temp || '—'}°C, Захар ${v.gluc || '—'} mmol/L, SpO₂ ${v.spo2 || '—'}%.\n` +
+                 `- Нормално кръвно: под 120/80 mmHg (повишено ≥ 140/90).\n- Нормален пулс: 60–100 уд/мин.\n- Нормална сатурация: 95–100%.\n`;
         } else {
           info = 'Нямаш запазени измервания в раздел „Стойности“. Въведи ги първо и пробвай отново.\n';
         }
       } else if (low.includes('crp') || low.includes('левкоцит') || low.includes('leukocyt')) {
-        info = '🧪 Бърза справка:\n• CRP (норма < 5 mg/L): маркер за възпаление (често се покачва по-силно при бактериални инфекции).\n• Левкоцити WBC (норма 4.0–10.0 ×10⁹/L): бели кръвни клетки на имунната система.\nВинаги ги обсъждай с лекар спрямо симптомите ти.\n';
+        info = '🧪 **Бърза справка:**\n- **CRP** (норма < 5 mg/L): маркер за възпаление.\n- **Левкоцити WBC** (норма 4.0–10.0 ×10⁹/L): бели кръвни клетки.\nВинаги ги обсъждай с лекар спрямо симптомите ти.\n';
       } else if (low.includes('аптек') || low.includes('lékárn') || low.includes('pharmac')) {
-        info = '💊 Полезни фрази за чешка аптека:\n• „Dobrý den, potřebuji něco na bolest a horečku.“ (Нещо за болка и температура)\n• „Mám alergii na...“ (Имам алергия към...)\n• „Jak se tento lék užívá?“ (Как се приема?)\n';
+        info = '💊 **Полезни фрази за чешка аптека:**\n- *„Dobrý den, potřebuji něco na bolest a horečku.“* (Нещо за болка и температура)\n- *„Mám alergii na...“* (Имам алергия към...)\n- *„Jak se tento lék užívá?“* (Как се приема?)\n';
       } else {
-        info = '💡 В момента си в Офлайн режим (без въведен Gemini API ключ).\n';
+        info = '💡 **Офлайн режим** (все още няма въведен Gemini 3 API ключ).\n';
       }
-      return info + '\n🔑 За пълни ИИ отговори и свободен превод натисни ⚙️ горе вдясно и постави своя безплатен ключ от aistudio.google.com/apikey.';
+      return info + '\n🔑 Натисни **🔑 API ключ** горе вдясно, постави своя ключ от **aistudio.google.com/apikey** и активирай всички **6 Gemini 3 агента + Консилиум**.';
     }
 
-    async function sendAiMessage(customText = null) {
+    // Client-side image compression for Gemini 3 Vision
+    function handleImageSelect(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          state.pendingImage = {
+            name: file.name || 'photo.jpg',
+            mimeType: 'image/jpeg',
+            dataUrl,
+            base64: dataUrl.split(',')[1]
+          };
+          $('attachThumb').src = dataUrl;
+          $('attachName').textContent = state.pendingImage.name;
+          $('attachPreviewBar').classList.add('show');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPendingImage() {
+      state.pendingImage = null;
+      if ($('chatImageInput')) $('chatImageInput').value = '';
+      $('attachPreviewBar')?.classList.remove('show');
+    }
+
+    async function sendAiMessage(customText = null, forcedAgentId = null) {
+      if (state.isBusy) return;
+      if (forcedAgentId) {
+        state.activeAgent = forcedAgentId;
+        localStorage.setItem('vitalvk_agent', forcedAgentId);
+        renderAgents();
+        renderQuickAi();
+      }
       const inp = $('chatInput');
       const text = (customText ?? inp.value).trim();
-      if (!text) return;
+      const attachedImg = state.pendingImage;
+      if (!text && !attachedImg) return;
+
+      const finalPrompt = text || (state.lang === 'cz' ? 'Analyzuj přiložený obrázek.' : state.lang === 'en' ? 'Analyze the attached image.' : state.lang === 'de' ? 'Analysiere das angehängte Bild.' : 'Анализирай прикачената снимка в детайли.');
       if (!customText) inp.value = '';
-      state.chat.push({ role: 'user', text });
-      state.chat.push({ role: 'ai', text: '⏳ ...' });
+      clearPendingImage();
+
+      const ag = getAgent(state.activeAgent);
+      state.chat.push({ role: 'user', text: finalPrompt, imgThumb: attachedImg ? attachedImg.dataUrl : null });
+      state.chat.push({ role: 'ai', agentId: ag.id, text: ag.isCouncil ? t('councilRunning') : t('agentWorking'), loading: true });
       renderChat();
 
-      // Provide compact user vitals context if helpful
-      const latest = state.vitals.slice(0, 5).map((v) => `${v.date}: BP ${v.sys||'-'}/${v.dia||'-'}, HR ${v.pulse||'-'}, T ${v.temp||'-'}, Glu ${v.gluc||'-'}, SpO2 ${v.spo2||'-'}`).join(' | ');
-      const ctx = latest ? `Recent user logged vitals (for context only if relevant): ${latest}.` : '';
+      const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 10);
+      if (!hasKey) {
+        state.chat[state.chat.length - 1] = { role: 'ai', agentId: ag.id, text: offlineSmartFallback(finalPrompt) };
+        localStorage.setItem('vitalvk_chat', JSON.stringify(state.chat.slice(-20).map((m) => ({ ...m, imgThumb: null }))));
+        renderChat();
+        return;
+      }
+
+      state.isBusy = true;
+      $('sendChatBtn').disabled = true;
 
       try {
-        const reply = await callGemini(text, ctx);
-        state.chat[state.chat.length - 1] = { role: 'ai', text: reply };
+        let result;
+        if (ag.isCouncil) {
+          result = await runCouncilPipeline(finalPrompt, attachedImg);
+        } else {
+          showPipeline(t('agentWorking'), [{ id: ag.id, label: `${ag.ico} ${ag.name[state.lang] || ag.name.bg}`, status: 'running' }]);
+          result = await runSpecialistAgent(ag.id, finalPrompt, attachedImg, true);
+          renderPipelineSteps([{ id: ag.id, label: `${ag.ico} ${ag.name[state.lang] || ag.name.bg}`, status: 'done' }]);
+          hidePipeline();
+        }
+        state.chat[state.chat.length - 1] = {
+          role: 'ai',
+          agentId: result.agentId,
+          text: result.text,
+          modelUsed: result.modelUsed,
+          ms: result.ms,
+          subReports: result.subReports || null
+        };
       } catch (e) {
-        state.chat[state.chat.length - 1] = { role: 'ai', text: `⚠️ AI Error: ${e.message}\n\n${offlineSmartFallback(text)}` };
+        hidePipeline();
+        state.chat[state.chat.length - 1] = {
+          role: 'ai',
+          agentId: ag.id,
+          text: `⚠️ **Gemini 3 API Error:** ${e.message}\n\n${offlineSmartFallback(finalPrompt)}`
+        };
+      } finally {
+        state.isBusy = false;
+        $('sendChatBtn').disabled = false;
       }
-      localStorage.setItem('vitalvk_chat', JSON.stringify(state.chat.slice(-24)));
+
+      // Persist chat (strip heavy base64 thumbs so localStorage stays lean)
+      const toStore = state.chat.slice(-20).map((m) => ({ ...m, imgThumb: null, loading: false }));
+      try { localStorage.setItem('vitalvk_chat', JSON.stringify(toStore)); } catch {}
       renderChat();
     }
 
@@ -1635,7 +2690,7 @@ Keep answers well-structured with short bullet points. ${systemExtra}`;
         $(f).oninput = () => {
           state.ice[key] = $(f).value;
           localStorage.setItem('vitalvk_ice', JSON.stringify(state.ice));
-          renderDoctorCard();
+          renderDoctorCard(); renderAgentContextBar();
         };
       });
     }
@@ -1733,18 +2788,18 @@ Keep answers well-structured with short bullet points. ${systemExtra}`;
 
     // Body map & translator controls
     document.querySelectorAll('.body-zone, #skinPartChip').forEach((z) => {
-      z.onclick = () => { state.part = z.dataset.part; renderDoctorCard(); };
+      z.onclick = () => { state.part = z.dataset.part; renderDoctorCard(); renderAgentContextBar(); };
     });
     $('flipBodyBtn').onclick = () => {
       state.bodySide = state.bodySide === 'front' ? 'back' : 'front';
       $('bodySideLabel').textContent = state.bodySide === 'front' ? t('front') : t('back');
     };
-    $('painRange').oninput = (e) => { state.pain = +e.target.value; renderDoctorCard(); };
-    $('durSelect').onchange = (e) => { state.dur = e.target.value; renderDoctorCard(); };
+    $('painRange').oninput = (e) => { state.pain = +e.target.value; renderDoctorCard(); renderAgentContextBar(); };
+    $('durSelect').onchange = (e) => { state.dur = e.target.value; renderDoctorCard(); renderAgentContextBar(); };
     $('cardLangSelect').onchange = (e) => {
       state.cardLang = e.target.value;
       localStorage.setItem('vitalvk_card_lang', state.cardLang);
-      renderDoctorCard();
+      renderDoctorCard(); renderAgentContextBar();
       renderPhrases();
     };
     $('speakCardBtn').onclick = () => speakText(buildCardText(state.cardLang), state.cardLang);
@@ -1772,9 +2827,10 @@ Provide:
 3) 1-2 helpful follow-up words the doctor might ask.
 Text: "${txt}"`;
       try {
-        const res = await callGemini(prompt);
-        state.lastAiTranslation = res;
-        out.textContent = res;
+        const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 10);
+        const resText = hasKey ? (await runSpecialistAgent('interpreter', prompt, null, false, 'low')).text : offlineSmartFallback(txt);
+        state.lastAiTranslation = resText;
+        out.innerHTML = renderMarkdown(resText);
         $('aiTrSpeakBtn').style.display = 'inline-flex';
       } catch (e) {
         out.textContent = `⚠️ ${e.message}`;
@@ -1807,7 +2863,7 @@ Text: "${txt}"`;
       localStorage.setItem('vitalvk_vitals', JSON.stringify(state.vitals.slice(0, 60)));
       ['inSys','inDia','inPulse','inTemp','inGluc','inSpo2'].forEach((id) => $(id).value = '');
       $('liveEvalBox').innerHTML = '';
-      renderVitalsHistory();
+      renderVitalsHistory(); renderAgentContextBar();
       toast(t('saved'));
     };
     $('clearVitalsBtn').onclick = () => {
@@ -1819,8 +2875,33 @@ Text: "${txt}"`;
     $('normSearch').oninput = renderNorms;
     $('aiAnalyzeVitalsBtn').onclick = () => {
       document.querySelector('[data-tab="ai"]').click();
-      sendAiMessage(t('quickAi')[0]);
+      const q = (t('quickByAgent') && t('quickByAgent').vitals && t('quickByAgent').vitals[0]) || t('quickAi')[0];
+      sendAiMessage(q, 'vitals');
     };
+    $('sendCardToCouncilBtn').onclick = () => {
+      const cardSummary = buildCardText(state.lang);
+      document.querySelector('[data-tab="ai"]').click();
+      const prompt = state.lang === 'cz'
+        ? `Proveď konzilium k těmto příznakům: ${cardSummary}`
+        : state.lang === 'en'
+        ? `Run a full Multi-Agent Council analysis for these symptoms: ${cardSummary}`
+        : state.lang === 'de'
+        ? `Starte ein vollständiges Konzil für diese Symptome: ${cardSummary}`
+        : `Направи пълен консилиум по тези симптоми и картата ми: ${cardSummary}`;
+      sendAiMessage(prompt, 'council');
+    };
+    $('aiCheckMedsBtn').onclick = () => {
+      document.querySelector('[data-tab="ai"]').click();
+      const q = (t('quickByAgent') && t('quickByAgent').pharma && t('quickByAgent').pharma[0]) || 'Check my medicine cabinet';
+      sendAiMessage(q, 'pharma');
+    };
+    $('aiVisitPrepBtn').onclick = () => {
+      document.querySelector('[data-tab="ai"]').click();
+      const q = (t('quickByAgent') && t('quickByAgent').visit && t('quickByAgent').visit[0]) || 'Prepare bilingual doctor visit brief';
+      sendAiMessage(q, 'visit');
+    };
+    $('chatImageInput').onchange = (e) => handleImageSelect(e.target.files?.[0]);
+    $('removeAttachBtn').onclick = clearPendingImage;
 
     // Meds
     $('addMedBtn').onclick = () => {
@@ -1829,7 +2910,7 @@ Text: "${txt}"`;
       state.meds.push({ name, dose: $('medDose').value.trim(), exp: $('medExp').value, takenDate: '' });
       localStorage.setItem('vitalvk_meds', JSON.stringify(state.meds));
       $('medName').value = ''; $('medDose').value = ''; $('medExp').value = '';
-      renderMeds();
+      renderMeds(); renderAgentContextBar();
       toast(t('saved'));
     };
 
@@ -1854,28 +2935,86 @@ Text: "${txt}"`;
       $('hrOut').innerHTML = out.join('<br/>');
     };
 
-    // Settings Modal
+    // Settings Modal (Gemini 3 Hub)
     const openSettings = () => {
+      populateModelDropdown(state.discoveredModels);
       $('apiKeyInput').value = state.apiKey;
-      $('modelSelect').value = state.model;
+      $('apiKeyInput').type = 'password';
+      $('customModelInput').value = state.customModel;
+      $('thinkingSelect').value = state.thinkingLevel;
+      $('autoFallbackToggle').checked = state.autoFallback;
+      $('shareContextToggle').checked = state.shareContext;
       $('apiTestResult').textContent = '';
       $('settingsModal').classList.add('open');
     };
     $('settingsBtn').onclick = openSettings;
     $('openAiSettingsBtn').onclick = openSettings;
     $('closeSettingsBtn').onclick = () => $('settingsModal').classList.remove('open');
-    $('saveApiBtn').onclick = async () => {
+    $('toggleKeyVisBtn').onclick = () => {
+      const inp = $('apiKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
+
+    const persistSettingsFromModal = () => {
       state.apiKey = $('apiKeyInput').value.trim();
       state.model = $('modelSelect').value;
+      state.customModel = $('customModelInput').value.trim();
+      state.thinkingLevel = $('thinkingSelect').value;
+      state.autoFallback = $('autoFallbackToggle').checked;
+      state.shareContext = $('shareContextToggle').checked;
       localStorage.setItem('vitalvk_api_key', state.apiKey);
       localStorage.setItem('vitalvk_model', state.model);
+      localStorage.setItem('vitalvk_custom_model', state.customModel);
+      localStorage.setItem('vitalvk_thinking', state.thinkingLevel);
+      localStorage.setItem('vitalvk_autofallback', String(state.autoFallback));
+      localStorage.setItem('vitalvk_share_ctx', String(state.shareContext));
       renderAiStatus();
-      if (!state.apiKey) { $('apiTestResult').innerHTML = `<span class="badge badge-warn">${t('aiOffline')}</span>`; return; }
-      $('apiTestResult').textContent = '⏳ Testing Gemini API...';
+      renderAgentContextBar();
+    };
+
+    $('discoverModelsBtn').onclick = async () => {
+      const key = $('apiKeyInput').value.trim();
+      if (!key) { $('apiTestResult').innerHTML = `<span class="badge badge-warn">${t('aiOffline')}</span>`; return; }
+      $('apiTestResult').textContent = '🔎 Querying Google Gemini 3 models...';
       try {
-        const reply = await callGemini('Reply with OK only.');
-        $('apiTestResult').innerHTML = `<span class="badge badge-ok">✓ Connected (${escapeHtml(reply.slice(0, 24))})</span>`;
-        toast('Gemini AI ✓');
+        const models = await discoverGeminiModels(key);
+        const g3Count = models.filter((m) => m.includes('gemini-3')).length;
+        if (g3Count > 0 && !state.customModel) {
+          const bestG3 = models.find((m) => m.includes('gemini-3') && m.includes('flash')) || models.find((m) => m.includes('gemini-3'));
+          if (bestG3) {
+            state.model = bestG3;
+            $('modelSelect').value = bestG3;
+            localStorage.setItem('vitalvk_model', bestG3);
+          }
+        }
+        $('apiTestResult').innerHTML = `<span class="badge badge-ok">✓ Открити ${models.length} модела (${g3Count} × Gemini 3)</span>`;
+        toast(`Gemini 3: ${g3Count} ✓`);
+      } catch (e) {
+        $('apiTestResult').innerHTML = `<span class="badge badge-danger">✕ ${escapeHtml(e.message)}</span>`;
+      }
+    };
+
+    $('saveApiBtn').onclick = async () => {
+      persistSettingsFromModal();
+      if (!state.apiKey) { $('apiTestResult').innerHTML = `<span class="badge badge-warn">${t('aiOffline')}</span>`; return; }
+      $('apiTestResult').textContent = '⏳ Connecting to Gemini 3 API...';
+      try {
+        // First silently discover available models so auto-fallback always knows live Gemini 3 IDs
+        await discoverGeminiModels(state.apiKey).catch(() => {});
+        const r = await callGeminiRaw({
+          prompt: 'Reply with OK only.',
+          systemInstruction: 'Reply strictly with OK.',
+          maxTokens: 32,
+          thinkingOverride: 'low'
+        });
+        if (!state.customModel && r.modelUsed && r.modelUsed !== state.model) {
+          state.model = r.modelUsed;
+          localStorage.setItem('vitalvk_model', state.model);
+          populateModelDropdown(state.discoveredModels);
+        }
+        renderAiStatus();
+        $('apiTestResult').innerHTML = `<span class="badge badge-ok">✓ Свързан: ${escapeHtml(r.modelUsed)} (${r.ms} ms)</span>`;
+        toast('Gemini 3 ✓');
       } catch (e) {
         $('apiTestResult').innerHTML = `<span class="badge badge-danger">✕ ${escapeHtml(e.message)}</span>`;
       }
@@ -1917,7 +3056,7 @@ Text: "${txt}"`;
           localStorage.setItem('vitalvk_vitals', JSON.stringify(state.vitals));
           localStorage.setItem('vitalvk_meds', JSON.stringify(state.meds));
           localStorage.setItem('vitalvk_ice', JSON.stringify(state.ice));
-          loadIce(); renderVitalsHistory(); renderMeds(); renderDoctorCard();
+          loadIce(); renderVitalsHistory(); renderMeds(); renderDoctorCard(); renderAgentContextBar();
           toast(t('saved'));
         } catch { toast('Invalid JSON'); }
       };
@@ -1948,6 +3087,7 @@ Text: "${txt}"`;
     });
 
     // INIT
+    populateModelDropdown(state.discoveredModels);
     applyTheme();
     loadIce();
     applyLang();

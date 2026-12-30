@@ -1,7 +1,7 @@
 {
-  "name": "VitalVK — AI Medical Assistant",
+  "name": "VitalVK — Gemini 3 Multi-Agent Medical Assistant",
   "short_name": "VitalVK",
-  "description": "Интелигентен медицински преводач, дневник на стойности, аптечка, първа помощ, ICE паспорт с PDF и Gemini AI.",
+  "description": "Мулти-агентен медицински помощник с Google Gemini 3, преводач, дневник на стойности, аптечка, първа помощ и ICE паспорт с PDF.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

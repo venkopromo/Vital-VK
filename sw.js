@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalvk-v1.0.0';
+const CACHE_NAME = 'vitalvk-v2.0.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
